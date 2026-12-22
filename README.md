@@ -33,7 +33,7 @@ You need a license first: see [License](#license).
 
 **Codex**: copy the same folder to `~/.agents/skills/spec-interviewer`. Start it with `$spec-interviewer`.
 
-**Claude**: download `spec-interviewer.zip` from [Releases](https://github.com/niiutaa/spec-interviewer/releases) and upload it under Customize > Skills. Code execution must be turned on. Then ask for spec-interviewer by name.
+**Claude**: download [spec-interviewer.zip](https://github.com/niiutaa/spec-interviewer/raw/main/spec-interviewer.zip) and upload it under Customize > Skills. Code execution must be turned on. Then ask for spec-interviewer by name.
 
 **ChatGPT**: upload the same ZIP from the Skills page, or use the skill in the desktop app with `@spec-interviewer`. Which plans can use skills is decided by OpenAI.
 
