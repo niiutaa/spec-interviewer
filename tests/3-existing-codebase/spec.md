@@ -1,104 +1,100 @@
 # Customers cancel their own booking
 
-Status: Draft
-Date: 2026-12-22
+Status: Approved (2026-12-25)
+Date: 2026-12-25
 
 ## Summary
-Signed-in customers can cancel one of their own upcoming bookings from "My bookings", without contacting the studio. They get a full refund up to 48 hours before the class and nothing after that, as the studio's booking terms already say. The freed place is offered to the waiting list.
+Customers of the pottery studio can cancel a class they booked, from "My bookings", without contacting staff. The published terms apply automatically: full refund up to 48 hours before the class, nothing after. The freed place is offered to the first person on the waitlist.
 
 ## Success
-- A customer can cancel without staff doing anything.
-- The refund always matches the 48-hour rule and is never paid twice.
-- Every cancellation frees the place and notifies the first person waiting, if there is one.
+- A customer can cancel an upcoming booking with no staff involvement.
+- Every refund matches the terms: the full amount or nothing, never twice.
 
 ## Scope
 **First version**
-- Cancel one booking at a time from "My bookings", with a confirmation step.
-- Automatic card refund, confirmation email, waiting-list email.
+- Cancelling one's own booking from "My bookings", with a confirmation step
+- Automatic refund to the original payment
+- Telling the first person on the waitlist
 
 **Out of scope**
-- Staff cancelling a booking for a customer (idea).
-- Moving a booking to another class, or credit for a future class (idea).
-- Undoing a cancellation (idea).
-- Changes to how the waiting list works, or to how staff cancel a whole class beyond the double-refund protection in R6.
+- Cancelling on a customer's behalf by staff (idea)
+- Confirmation email to the customer, or a notice to staff (idea)
+- Moving a booking to another class, or credit instead of money (idea)
+- Changes to how the waitlist chooses or books people
 
 ## Main flows
 ### F1. Cancel a booking
-1. The customer opens "My bookings" and chooses "Cancel" on an upcoming booking.
-2. A confirmation page shows the class, its start time in Europe/Paris, and the exact refund: the amount, or a clear statement that nothing will be refunded.
-3. They confirm, or go back with nothing changed.
-4. They return to "My bookings", which shows a success message with the refund amount and the booking greyed out.
+1. The customer opens "My bookings" and chooses Cancel on an upcoming booking.
+2. They see the class, its time and what they will get back.
+3. They confirm.
+4. Any refund due is made, then the booking is cancelled.
+5. The first person on the waitlist is told a place is free.
+6. The customer returns to "My bookings", sees the booking greyed out, and reads what was refunded.
 
 ## Requirements
-### R1. Only a customer's own, upcoming, active bookings can be cancelled
-- [ ] Given an active booking for a class that has not started, when its owner opens "My bookings", then it has a "Cancel" action.
-- [ ] Given a booking that is cancelled, or whose class has started or been cancelled, then it has no "Cancel" action, and a direct request changes nothing.
-- [ ] Given a booking that belongs to someone else, when a user requests its cancellation, then they get "not found" and nothing changes. This includes staff (A1).
-- [ ] Given a visitor who is not signed in, when they request a cancellation, then they are sent to `/login`.
-- [ ] Opening a link never cancels anything; only confirming does.
+### R1. Customers can cancel only their own upcoming bookings
+- [ ] Cancel is offered on a booking only if it is not cancelled, its class is not cancelled and its class has not started.
+- [ ] When a request breaks one of those conditions, nothing changes and the customer is told why.
+- [ ] When someone requests another person's booking, they get the same "not found" answer as for a booking that does not exist. This includes staff.
+- [ ] When someone is not signed in, they are sent to the login page and nothing is cancelled.
 
-### R2. The refund follows the 48-hour rule
-- [ ] Given 48 hours or more until the class starts, when the customer confirms, then everything they paid and have not already had refunded goes back to their card.
-- [ ] Given less than 48 hours, when they confirm, then, unless R6 applies, the booking is cancelled and no refund is made.
-- [ ] Given a confirmation page that promised a refund, when the customer confirms after the 48-hour limit has passed, then nothing is cancelled and the page is shown again with the new terms.
-- [ ] Given nothing left to refund, such as a free booking, when they confirm, then the booking is cancelled without calling Stripe.
+### R2. The customer sees the consequences before confirming
+- [ ] Given 48 hours or more remain, the confirmation shows the exact refund in euros and the time until which it applies, in Europe/Paris time.
+- [ ] Given less than 48 hours remain, the confirmation says that no money will be returned, unless the customer already confirmed in time (R3).
+- [ ] Opening a link or the confirmation page never cancels anything; only confirming does.
+- [ ] Given a refund was shown but the deadline passed before the customer confirmed, nothing is cancelled and the confirmation is shown again with the new terms.
 
-### R3. A cancellation is recorded once
-- [ ] Given a successful cancellation, then `bookings.cancelled_at` is set, the row is kept, and `audit_log` has one `booking.cancel` entry with the customer as actor and `booking:<id>` as target.
-- [ ] Given a double click or two open tabs, when both confirm, then there is one refund, `refunded_cents` rises once, and there is one audit entry, one confirmation email and one waiting-list notification.
+### R3. The refund follows the 48-hour rule
+- [ ] When the cancellation is confirmed 48 hours or more before the start, everything paid and not yet refunded goes back to the original payment.
+- [ ] When it is first confirmed later than that, the booking is cancelled and no refund is made.
+- [ ] Given the customer confirmed in time but the attempt failed, when they try again before the class starts, they still get the full refund (A1). The time of the first confirmation is therefore written to `audit_log` before Stripe is contacted.
+- [ ] When nothing was paid, the booking is cancelled without contacting Stripe.
+- [ ] However often or simultaneously a booking is cancelled, by the customer or through a class cancellation, it is refunded once and `refunded_cents` never exceeds `paid_cents`.
 
-### R4. The freed place is offered to the waiting list
-- [ ] Given people waiting, when a booking is cancelled, with or without a refund, then `notifyNext` is called once for that class.
-
-### R5. The customer gets a confirmation email (A2)
-- [ ] Given a successful cancellation, then an email is queued to the customer with the class, its start time in Europe/Paris and the amount refunded, or that there was no refund.
-
-### R6. Money is never refunded twice, and a retry works
-- [ ] Given a customer who confirmed at least 48 hours ahead but whose refund failed or was interrupted, when they try again before the class starts, then they still get the full refund, even if the limit has since passed (A6).
-- [ ] Given Stripe already made the refund, when the customer tries again, then the booking is cancelled without another refund, and the page and email show the amount that was returned.
-- [ ] Given a refund that Stripe refused, when the customer tries again, then Stripe is really asked again and does not just repeat its earlier answer.
-- [ ] Given a customer and staff cancelling at the same time, then the customer is refunded no more than they paid, `refunded_cents` matches what Stripe returned, and the other customers in the class still get their refunds and emails.
+### R4. A cancellation frees the place
+- [ ] The booking keeps its row, gets `cancelled_at`, and no longer counts towards the class capacity.
+- [ ] The first person on the waitlist not yet told gets the existing `place-free` email, once per cancelled booking, also after the 48-hour deadline.
+- [ ] One `audit_log` entry records the completed cancellation: the customer, the booking and the time.
 
 ## Data and integrations
-A new migration may add what is needed to remember, before Stripe is called, that a customer confirmed and which refund they were promised. No other data changes. Uses `bookings`, `audit_log`, `mail_queue` and `waitlist`.
+No new tables or columns: `bookings` already has `cancelled_at` and `refunded_cents`.
 
-Stripe makes the refund through `services/payments.js`. If it is unavailable, see below.
+Stripe makes the refunds; see the next section for when it fails.
 
 ## Edge cases and failures
 | Situation | Expected behaviour |
 |---|---|
-| Stripe refuses the refund or cannot be reached | The booking stays active, the place is not freed, and no email is sent. The customer sees that the cancellation did not go through and can try again (A3). |
-| A paid booking has no Stripe payment, for example paid in cash | It cannot be cancelled online while a refund is due. The customer is told to contact the studio (A5). |
-| Staff cancel the class after a customer cancelled late | That customer still gets no refund (A4). |
+| Stripe refuses or does not answer | The booking stays active, the place is not freed and nobody is told. The customer is asked to try again (A1). |
+| Stripe refunded, but the app stopped before cancelling the booking | Trying again, even after the deadline, finishes the cancellation without a second refund and shows the refund already made. |
+| The customer confirms twice | The second request reports that the booking is already cancelled. No second refund, email or audit entry. |
+| Staff cancel the class while the customer is cancelling | The class cancellation wins: the customer gets the full refund, whatever the time. |
 
 ## Constraints
-- Follow the README conventions. The cancellation logic goes in `src/services`.
-- The existing `refund` adds to `refunded_cents` on every call, even when Stripe treats the call as a repeat, and `cancelClass` refunds `paid_cents` without rechecking the booking. Both may be changed as far as R3 and R6 require; otherwise staff cancellation keeps working as it does now.
+- Follow the conventions in the README.
+- Reuse `refund`, `notifyNext` and `audit`. Change `refund` and `cancelClass` only as far as R3 and the class-cancellation row above require.
 
 ## Decisions
 | # | Decision | Why |
 |---|---|---|
-| D1 | As requested: customers can cancel their own booking | |
-| D2 | Full refund to the card up to 48 hours before the class | Existing booking terms |
-| D3 | Later than that, they can still cancel until the class starts, with no refund | Existing booking terms |
+| D1 | As requested: customers cancel their own booking | |
+| D2 | Full refund up to 48 hours before the class, nothing after | The published booking terms say so |
+| D3 | After the deadline, customers can still cancel without a refund until the class starts | |
 
 ## Assumptions
 | # | Assumption | Why this default | If it is wrong |
 |---|---|---|---|
-| A1 | Staff cannot cancel a customer's booking with this feature | The request is about customers' own bookings | Needs a staff page and a refund rule for staff |
-| A2 | The customer gets a confirmation email | Staff cancellations already send one | Drop R5 |
-| A3 | If the refund fails, the booking is not cancelled | Customers never lose both their place and their money | Cancel at once, and add a way to retry or follow up failed refunds |
-| A4 | A late cancellation stays unrefunded even if staff later cancel the class | Current class cancellation skips bookings already cancelled | Class cancellation must also refund late cancellers |
-| A5 | Paid bookings without a Stripe payment are rare or do not exist | The code only refunds through Stripe | Needs a way for staff to see and pay back those refunds |
-| A6 | Confirming in time counts, even if our refund fails and the retry is late | The failure is not the customer's fault | A late retry gets no refund |
+| A1 | If the refund fails, the booking stays active and the customer must try again; their first on-time confirmation keeps the right to the refund | Nobody loses their place or their money because of a technical failure | Cancel at once and retry the refund in the background, or judge each attempt by its own time |
+| A2 | A customer who cancelled late gets nothing if staff later cancel the whole class | Class cancellation already skips cancelled bookings | Class cancellation must also refund late cancellations |
+| A3 | The rule also covers bookings made before this feature is released | The terms already applied to them | Store which rule each booking falls under |
+| A4 | A cancellation cannot be undone; the customer books again if places remain | The place may already have been offered to someone | Add an undo period and delay the waitlist email |
 
 ## Open questions
 | # | Question | Who can answer | What it blocks | Until then |
 |---|---|---|---|---|
-| Q1 | Where are the page templates, sign-in, booking creation and email worker? They are not in this project folder. | Whoever maintains the code | Steps 3 and 4, and release | Build and test steps 1 and 2, then stop and ask. Do not invent replacements for the missing parts, and do not release. |
+| Q1 | Does consumer law allow "no refund after 48 hours" as the terms word it, including in the case of A2? | A lawyer or consumer-law adviser | Release, not the build | The published terms apply as written |
+| Q2 | Where are the page templates, the sign-in code and the code that makes bookings? They are not in this project folder. | The studio's developer | Step 3, and checking that cancelled bookings no longer count towards capacity | Steps 1 and 2 can be built and tested |
 
 ## Build order
-1. Cancellation service: eligibility, 48-hour rule, refund, record, audit, double-refund protection (R1, R2, R3, R6). Check: tests with an in-memory database and a fake Stripe cover both sides of 48 hours, a failed refund, a retry after a crash, two simultaneous confirmations, and staff cancelling the class at the same moment.
-2. Queue the emails and notify the waiting list (R4, R5). Check: tests show one queued email each, and none after a failed refund.
-3. "Cancel" action, confirmation page and result message (R1, R2, F1). Check: cancel one booking on each side of the limit in the browser with Stripe in test mode.
-4. Confirmation email template (R5), and make sure booking creation does not count cancelled bookings towards capacity; if it does, fix that before release (R4). Check: the email arrives with the right amount, and the freed place in a full class can be booked.
+1. Cancellation service with the 48-hour rule, refund and failure handling (R3, R1). Check: tests at exactly 48 hours, one second less, after the start, with a Stripe call that fails before the deadline and is retried after it, and with two simultaneous requests.
+2. Freeing the place, waitlist email and audit entry (R4). Check: a test with two people waiting shows that only the first is told, once.
+3. Cancel button, confirmation and result on "My bookings" (R1, R2). Check: cancel one booking before the deadline and one after it, using Stripe test mode, and compare the messages with the refunds made.

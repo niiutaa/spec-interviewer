@@ -1,145 +1,146 @@
-# Dog Grooming Booking Page
+# Dog grooming booking page
 
 Status: Draft
-Date: 2026-12-22
+Date: 2026-12-25
 
 ## Summary
-A web page where dog owners ask for a grooming appointment at the salon by describing their dog and picking a free time. The groomer ("the owner" below) looks at each request and accepts or declines it. A private appointment book behind the page replaces the paper diary, so the page knows which times are free.
+A small website where dog owners see a grooming business's services and book an appointment. It comes with a private online diary for the groomer, which replaces the paper one. One groomer works alone at a fixed place, so only one appointment can happen at a time.
 
 ## Success
-- A customer can send a complete request from a phone without calling or messaging.
-- The owner can judge from the request alone what kind of dog is coming.
-- Two accepted appointments never overlap.
-- The paper diary is no longer needed.
+- A dog owner can book from a phone without contacting the groomer (A1).
+- Appointments overlap only if the groomer chooses it.
+- The groomer runs every appointment, including phone bookings, from the online diary.
 
 ## Scope
 **First version**
-- Public booking page: services, dog details, free times, contact details
-- Private appointment book: accept or decline requests, add phone bookings, block time off
-- Emails to the customer and the owner
-- Settings for services, working hours, and salon name and contact details
+- Public page with business details and booking
+- Private diary and settings for the groomer
+- Emails to the customer and the groomer about bookings
 
 **Out of scope**
-- Instant booking without approval
-- Grooming at the customer's home
-- Online payment or deposits (see Q2)
-- Customer accounts, repeat bookings, text messages, day-before reminders (ideas)
+- Online payment or deposits (Q3)
+- Several groomers, or visits to customers' homes
+- Customer accounts (A2)
+- Ideas: text-message reminders, repeat bookings, photo gallery, waiting list
 
 ## Main flows
-### F1. A customer requests an appointment
-1. The customer opens the page and picks a service.
-2. They describe the dog and can add a photo.
-3. They pick a day and one of the free start times.
-4. They enter their name, phone number and email, then send the request.
-5. They see a confirmation and receive it by email.
+### F1. A customer books
+1. The customer opens the page and picks a service and their dog's size.
+2. They pick a free day and time.
+3. They enter their own and their dog's details and confirm.
+4. They see a confirmation, and both they and the groomer get an email.
 
-### F2. The owner answers a request
-1. The owner gets an email about the new request and opens it in the appointment book.
-2. They accept, changing the length or time if needed, or decline with an optional message.
-3. The customer gets the answer by email.
+### F2. A customer cancels
+1. The customer opens the link in their confirmation email.
+2. They confirm the cancellation, and the time becomes free.
 
-### F3. The owner keeps the appointment book
-1. The owner signs in and sees appointments and waiting requests by day and by week.
-2. They add a phone booking, change or cancel an appointment, or block hours or days.
+### F3. The groomer runs the diary
+1. The groomer signs in and sees the day's appointments.
+2. They add a phone booking, change or cancel an appointment, or block time off.
+
+### F4. The groomer moves off paper
+1. The groomer enters services, prices, durations, working hours and page details.
+2. They copy future appointments from the paper diary.
+3. They switch online booking on.
 
 ## Requirements
-### R1. The page collects what the owner needs to judge the dog
-- [ ] Given a customer is filling in a request, when they leave out the dog's name, breed or mix, size, coat condition, or the behaviour answer (nervous, may bite, both or neither), then the request is not sent and the missing item is pointed out.
-- [ ] Given a customer adds a photo, when the owner opens the request, then the photo is shown. A request without a photo can also be sent (A1).
-- [ ] Given a customer has two dogs, when they want both groomed, then they send one request per dog (A2).
+### R1. The public page tells customers what they need before booking
+- [ ] It shows every active service with its price and duration per dog size, what each size means, opening hours, public location and contact details.
+- [ ] On a 375-pixel-wide phone screen, the page and the booking steps work without sideways scrolling.
 
-### R2. Only free times are offered
-- [ ] Given a service with a usual length, when the customer picks a day, then they see only start times where that length fits inside working hours without overlapping an appointment, a waiting request or blocked time. One appointment can start when the previous one ends.
-- [ ] Given today's date, when the customer looks for times, then they can choose from 24 hours to 8 weeks ahead (A3).
-- [ ] Given two customers choose the same time, when the second one sends, then they are told it has just been taken, and can pick another without retyping anything.
+### R2. Only times that are really free are offered
+- [ ] A time is offered only if the whole appointment fits inside working hours and overlaps no other appointment or blocked time. One may start the moment another ends (A8).
+- [ ] Times start every 30 minutes, from 24 hours to 8 weeks ahead (A3).
 
-### R3. A request is not a booking until the owner accepts it
-- [ ] Given a request is sent, when the customer sees the confirmation screen and email, then both say it is waiting for approval.
-- [ ] Given a request is waiting, when other customers look at that time, then it is not offered (A4).
-- [ ] Given a request is unanswered, when 24 hours have passed, or half the time left before its start if that is sooner, then the owner gets one reminder email (A4).
-- [ ] Given a request is still unanswered at its start time, when that time arrives, then it is closed and the customer is told by email that it was not confirmed (A4).
+### R3. A customer can book without an account
+- [ ] Required: customer name, phone, email, dog's name, breed, size. Optional: notes on health, behaviour or coat.
+- [ ] When a required detail is missing or the email is malformed, the form names the problem and keeps everything already typed.
+- [ ] When the customer confirms, the appointment is in the diary at once, without approval by the groomer (Q1).
+- [ ] When two customers confirm overlapping times at the same moment, exactly one succeeds. The other is told and offered the remaining times, with their details kept.
 
-### R4. The owner accepts or declines
-- [ ] Given a waiting request, when the owner accepts it, then it becomes an appointment and the customer receives the date, time, service and salon address.
-- [ ] Given a dog needs more or less time than usual, when the owner accepts, then they can change the length, day or start time first. If the day or start time changed, the email says so clearly and shows the old and new times.
-- [ ] Given the time would overlap another appointment, when the owner accepts, then it is refused and the clash is shown. The same applies to phone bookings and moved appointments.
-- [ ] Given the time would overlap a waiting request or blocked time, or fall outside working hours, when the owner accepts, adds or moves an appointment, then they see a warning and can continue (A8).
-- [ ] Given a waiting request, when the owner declines it, then the time becomes free and the customer receives the decline with any message the owner wrote.
+### R4. Both sides are told about a booking
+- [ ] After an online booking, the customer gets an email with service, date, time, price, exact address and a cancellation link; the groomer gets one with the customer's and dog's details.
+- [ ] When the groomer moves or cancels an appointment that has an email address, the customer is emailed.
 
-### R5. The appointment book replaces the diary
-- [ ] Given a phone booking, when the owner adds it with a name, phone number, service and time, then that time is no longer offered. The owner can change the length. Email and dog details are optional here.
-- [ ] Given a blocked hour or day, when a customer looks at it, then no times are offered in it. Appointments and waiting requests already inside it stay, and the owner is shown them.
-- [ ] Given an appointment with an email address, when the owner moves or cancels it, then the customer is told by email.
-- [ ] Given someone who is not signed in, when they open the appointment book, then they see only the sign-in page.
+### R5. A customer can cancel online
+- [ ] Up to 24 hours before the start, the link cancels the appointment after one confirmation, frees the time and emails the groomer (Q4).
+- [ ] Later than that, the link shows the groomer's phone number instead.
 
-### R6. The owner can change the page's content
-- [ ] Given the owner is signed in, when they add, change or remove a service (name, description, price, usual length), or change the working hours or the salon's name, address and phone number, then the public page shows the change without help from a developer.
-- [ ] Given existing appointments, when a length or working hours change, then those appointments stay as they are.
+### R6. The groomer manages all appointments in one diary
+- [ ] The diary shows a day and a week, and is usable on a phone.
+- [ ] The groomer can add, move, change the length of, and cancel any appointment. For a phone booking, only a name, service, size and time are required.
+- [ ] When an entry by the groomer would overlap another or fall outside working hours, a warning appears, and the groomer can save it anyway.
+- [ ] The groomer can block part of a day or a range of days. Appointments already there stay, and are listed in a warning.
 
-### R7. The page works on a phone
-- [ ] Given a screen 375 pixels wide, when using the public page or the appointment book, then every action works without sideways scrolling.
+### R7. The groomer changes the business details without a developer
+- [ ] The groomer can add, edit and hide services, with a price and a duration for each of three sizes: small, medium and large (Q2). The groomer writes what each size means, such as a weight range.
+- [ ] The groomer can edit working hours, business name, introduction, contact details, currency, time zone, house rules and privacy notice. The public location and the exact address are separate fields.
+- [ ] Changing a service or hours leaves existing appointments, and the prices they were booked at, as they were.
+- [ ] Online booking has an on/off switch. When it is off, the page shows the phone number in place of booking.
+
+### R8. Diary, settings and customer details are private
+- [ ] Without signing in, no page or web address reveals an appointment or customer. The only exception is a cancellation link, which shows only its own service, date and time.
+- [ ] The groomer can reset a forgotten password by email.
+- [ ] The groomer can permanently delete a customer's details, starting from one appointment. A warning first lists every appointment with the same email or phone number. Past ones keep only service, price and time; upcoming ones must be cancelled first (A9).
 
 ## Data and integrations
 | Data | Contents | Kept where | Kept for how long |
 |---|---|---|---|
-| Requests and appointments | Customer name, phone, email; dog details, photo; time, service, status | The site's private database and file storage | See Q4 |
-| Settings | Services, prices, hours, salon details | The site's database | Until changed |
-| Owner sign-in | Email and protected password | The site's database | While in use |
+| Appointments | Service, size, price, start, length, status, customer and dog details | The site's database | Until the groomer deletes them (Q5) |
+| Business details | Services, hours, blocked time, page details | The site's database | Until changed |
 
-The owner can delete the customer details, dog details and photo from any one past, declined or cancelled entry; its date, time and service stay (A9). Data and photos are copied daily to a place separate from the main host and kept for 30 days (A5), so deleted details leave the copies within 30 days. The owner is told this when deleting.
-
-External services: an email-sending service. If it is unavailable, requests and answers are still saved, sending is tried again, and the appointment book marks any email that could not be sent so the owner can phone.
+External services: an email-sending service, for all emails above.
 
 ## Edge cases and failures
 | Situation | Expected behaviour |
 |---|---|
-| Connection drops while sending | The customer sees that the request was not confirmed as sent; what they typed stays, and trying again does not create a second request |
-| Customer wants to change or cancel | The page and emails tell them to phone the salon; the owner makes the change (A6) |
-| Owner forgets the password | They can reset it by email |
+| The booking is saved but an email fails | The booking stands, and the diary marks it "email not sent" so the groomer can phone. |
+| The customer presses confirm twice | One appointment is made. |
+| The connection drops while confirming | The form keeps its details and says it is not known whether the booking was made. Trying again shows the booking if it exists. |
+| A customer has two dogs | They book each dog separately (A4). |
+| Someone fills the diary with fake bookings | One email address or phone number can hold at most 3 upcoming online bookings (A5). |
+| The database is lost | It is restored from a daily backup, kept 30 days (A6). Earlier deletions are then applied again. The deletion warning says how long backups keep the details. |
 
 ## Constraints
-- Personal details and photos are visible only to the signed-in owner.
-- Technology is the builder's choice (A7).
+- The site has its own web address. The groomer owns the accounts for the address, hosting and email service, and approves any cost first (Q8).
+- All times use the time zone in the settings, which must be set before booking can be switched on.
 
 ## Decisions
 | # | Decision | Why |
 |---|---|---|
 | D1 | As requested: a booking page for a dog grooming business | |
-| D2 | Customers send a request; the owner accepts or declines each one | The owner needs to see what kind of dog it is first |
-| D3 | Customers bring the dog to the salon | |
-| D4 | The system becomes the one appointment book, with a screen for phone bookings and days off | Appointments are in a paper diary today |
+| D2 | The page has its own diary, and phone bookings are entered there too | Appointments are in a paper diary today |
+| D3 | One groomer at a fixed place, with one list of free times | The owner works alone |
+| D4 | The page stands on its own and also shows services, prices, location and contact details | There is no website today |
 
 ## Assumptions
 | # | Assumption | Why this default | If it is wrong |
 |---|---|---|---|
-| A1 | The photo is optional; breed, size, coat condition and behaviour are required | A required photo may stop some customers from finishing | The photo becomes required |
-| A2 | One dog per request | Each dog needs its own time and decision | Requests hold several dogs and add up their times |
-| A3 | Requests are possible from 24 hours to 8 weeks ahead | Leaves time to answer; keeps the calendar manageable | Two settings change |
-| A4 | A waiting request holds its time, with one reminder after at most 24 hours, and closes at its start time | Prevents two people waiting for the same time | Several requests could compete for one time, and the owner picks |
-| A5 | Daily copy, kept 30 days | The paper diary will no longer be a backup | The backup schedule changes |
-| A6 | Messages go by email; customers change or cancel by phone | Email costs little; phoning keeps the owner in control | Text messages add a paid service; online cancelling adds a customer screen |
-| A7 | English only, one owner sign-in, and free or lowest-cost hosting; any paid plan needs the owner's approval first | Suits a small single business | Extra languages or staff sign-ins must be built |
-| A8 | Only a clash with an appointment is refused; other clashes give a warning | The owner may choose to stay late or put a caller first | Those clashes are refused too |
-| A9 | Deleting clears one entry at a time | There are no customer accounts to group entries by | A screen to find and clear everything about one person |
+| A1 | The main aim is fewer calls and messages about times | The usual reason for online booking | The page could be a simple request form |
+| A2 | Customers have no accounts | Fewer steps for people who book a few times a year | Add sign-in and a list of past bookings |
+| A3 | Booking from 24 hours to 8 weeks ahead, every 30 minutes | Time to prepare, without a diary full of distant dates | Change three numbers |
+| A4 | One dog per booking | Keeps durations correct | The form takes several dogs and adds up their times |
+| A5 | At most 3 upcoming online bookings per customer | Limits abuse without accounts | Change or remove the limit |
+| A6 | Daily backups, kept 30 days | There is no longer a paper copy | Change the schedule |
+| A7 | The site is in English only | The request was in English | Add translations |
+| A8 | Durations include cleaning up and handing over the dog | No separate gap to manage | Add a gap between appointments |
+| A9 | Deleting a customer keeps past appointments without personal details | Past work and prices stay on record | Delete the appointments too |
 
 ## Open questions
 | # | Question | Who can answer | What it blocks | Until then |
 |---|---|---|---|---|
-| Q1 | How many dogs can be groomed at the same time, and by how many people? | The owner | Going live; best answered before step 2, because it is costly to change later | One dog at a time |
-| Q2 | Should customers pay a deposit to discourage no-shows? | The owner; an accountant for tax and refund rules | Nothing in this version | No online payment; prices are shown and paid at the salon |
-| Q3 | Is there an existing website, name, logo or colours the page should match? | The owner | Step 7 | A separate page with its own link and a plain design |
-| Q4 | Which privacy rules apply, what notice must customers see, and how long may details and photos be kept? | A privacy adviser in the owner's country | Going live with real customers | Test data only; nothing is deleted automatically |
-| Q5 | Must customers show proof of vaccination or sign anything about bites, injury or health conditions? | The owner with their insurer or a vet | Going live with real customers | The form asks about behaviour only |
-| Q6 | What are the real services, prices, usual lengths, working hours, salon details, country, time zone and currency? | The owner | Going live with real customers | Clearly marked sample content; time zone and currency are settings |
-| Q7 | Do price and length depend on the dog's size or coat? | The owner | Going live; best answered before step 1, because it changes services and free times | Each service has one usual length and a "from" price; the owner adjusts the length when accepting |
-| Q8 | In whose name are the hosting, email and web address accounts, and which address do emails come from? | The owner; Q4's adviser on where data may be stored | Going live with real customers | A test setup with no real customer data |
+| Q1 | Are bookings confirmed at once, or do you approve each one, or only new customers? | You | Nothing, but costly to change after step 3 | Confirmed at once |
+| Q2 | Do price and time depend on size only, or also on breed or coat? | You | Nothing, but costly to change after step 1 | Three sizes |
+| Q3 | Do you want a deposit or payment online, for example against no-shows? | You; refund terms need a legal adviser | Nothing in this version | Payment in person |
+| Q4 | May customers cancel online, and how late? | You | Nothing | Until 24 hours before |
+| Q5 | What privacy notice is needed, and how long may customer details be kept? | A privacy adviser or your data protection authority | Going live; automatic deletion may have to be built | Not decided; use test data only |
+| Q6 | Which vaccination, health or behaviour rules and liability terms must customers accept? | Your insurer, a vet and a legal adviser | Going live; a step to accept them, with a stored record, may have to be built | Not decided; the page states no rules |
+| Q7 | What are your business name, services, prices, durations, size limits, hours, contact details, currency and time zone? Should your exact address be public, or only the area? | You | Going live | Clearly marked sample content; only the area is public |
+| Q8 | Which hosting, email service and web address, at what monthly cost? | You, from a proposal with prices by the builder | Going live | It runs on the builder's computer with test emails |
 
 ## Build order
-1. Owner sign-in and settings (R6). Check: change a price and see it on a bare public page; signed out, the settings are not reachable.
-2. Appointment book with phone bookings and blocked time (R5, except emails). Check: add, move and cancel a booking, and block a day.
-3. Free times on the public page (R2). Check: a booking and a blocked day make the right times disappear.
-4. Request form with dog details and photo (R1, R3 waiting state). Check: send a request; it appears in the book and its time is no longer offered.
-5. Accept and decline (R4). Check: accept one with a longer time, decline another, and try one that clashes.
-6. Emails, reminder, closing of unanswered requests, and daily copy (R3, R4, R5). Check: each email arrives at a test address; with email switched off, requests are still saved and marked; restore one daily copy, including a photo.
-7. Phone layout and look (R7). Check: complete F1, F2 and F3 on a phone.
-8. Going live, after Q1 and Q4 to Q8 are answered. Check: every future appointment in the paper diary is in the book before the link is shared.
+1. Sign-in and settings (R7, R8; password reset comes in step 4). Check: sign in, add a service with three prices, and find that signed-out visitors cannot open settings.
+2. Diary (R6, R8). Check: add a phone booking, block an afternoon, get a warning on an overlap, and delete a customer's details.
+3. Public page and booking (R1, R2, R3). Check: book on a phone; the time disappears for others, and two simultaneous attempts give one booking.
+4. Emails and cancellation (R4, R5, R8). Check: receive both emails, cancel by link, see the time free again, and reset the password. With email switched off, a booking still succeeds and is marked.
+5. Backup and going live (F4). Once Q5 to Q8 are answered, build what Q5 and Q6 require. Check: restore a backup on the real hosting; then enter real details, copy the paper diary, switch booking on and make one booking.

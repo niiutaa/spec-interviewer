@@ -1,156 +1,161 @@
-# Running club app
+# Running club runs app
 
 Status: Draft
-Date: 2026-12-22
+Date: 2026-12-25
 
 ## Summary
-A private web app for one running club of about 60 people. Each run has one page with its current time and meeting place, and members say whether they are coming. Today runs are posted in WhatsApp, the post gets buried, and people turn up at the wrong place. WhatsApp stays for chat.
+A private app where about 60 members of one running club see where and when the next run is, and say whether they are coming. Four organisers keep the details right. It replaces run announcements in WhatsApp, which get buried, so that people turn up at the wrong place. WhatsApp stays for chat.
 
 ## Success
-- A member who opens the link in any run message sees that run's current time and place, even if the message is old.
-- An organiser can set the place for a Thursday run and have the WhatsApp message ready in under 1 minute on a phone.
-- After 4 weeks, every run has its place in the app, and at least 40 members have joined (A1).
+- Over the first 8 Thursdays (A1), nobody goes to the wrong meeting point because they missed or misread a message.
+- Any member can find the next run's time and meeting point by opening one link, without scrolling through WhatsApp.
 
 ## Scope
 **First version**
-- Weekly Thursday runs created automatically, and extra runs added by hand
-- A page per run, with replies and a list of who is coming
-- Ready-made WhatsApp messages
-- Joining by invite link, and organiser and member roles
+- A list of upcoming runs: every Thursday at 7pm, added automatically, and extra runs added by hand
+- Saved meeting places, and a "not confirmed yet" state
+- Saying you are coming, and seeing who else is
+- Emails when a run changes or is cancelled, and a ready-written WhatsApp message
+- Joining with an organiser's approval
 
 **Out of scope**
-- Chat (stays in WhatsApp)
-- Emails or phone notifications about runs
-- Posting to WhatsApp automatically: a person always presses send
-- Members under 18
-- Tracking distances or times, Strava, membership fees (ideas)
-- App store versions, other clubs, public pages (ideas)
+- Chat, which stays in WhatsApp
+- Pace groups inside a run: the club splits on the night
+- Ideas: reminding organisers when a Thursday has no place yet; phone notifications; changing the regular day and time inside the app; bringing guests; limits on numbers; run statistics; membership fees; a public page for newcomers
 
 ## Main flows
-### F1. Announce a Thursday run
-1. An organiser opens the coming Thursday run, which says "Place to be confirmed".
-2. They enter the meeting place and save.
-3. They tap "Share in WhatsApp". WhatsApp opens with the message filled in; they choose the club group and send.
+### F1. Joining
+1. A person opens the club link, and gives their name and email.
+2. An organiser approves them.
+3. They see the upcoming runs.
 
-### F2. Reply to a run
-1. A member taps the link in WhatsApp and sees the run page.
-2. They tap "Coming" or "Not coming", and their name appears in the matching list.
+### F2. A normal Thursday
+1. The run is already listed, with its place not confirmed.
+2. An organiser picks one of the saved places and sends the WhatsApp message.
+3. Members open the link and say they are coming.
 
-### F3. Change or cancel a run
-1. An organiser changes the time or place, or cancels the run.
-2. The page updates, and the app offers a ready-made message about the change to share as in F1.
+### F3. A late change
+1. An organiser changes the place or time, or cancels.
+2. Everyone coming is emailed.
+3. The organiser sends the ready-written WhatsApp message.
 
-### F4. Join
-1. An organiser copies the invite link and shares it.
-2. The person opens it, enters their name and email, confirms they are 18 or over, and types in the code emailed to them.
-3. They are a member and see the upcoming runs.
+### F4. An extra run
+1. An organiser adds a run with its date, time and place.
+2. It appears in the list, and continues as in F2.
 
 ## Requirements
-### R1. Only members can see anything about the club
-- [ ] Given someone not signed in, when they open a run link, then they see only a sign-in page, and return to that run after signing in.
-- [ ] Given a run link pasted in WhatsApp, when WhatsApp shows a preview, then the preview contains no place, time or names.
+### R1. Only approved members can see anything about the club
+- [ ] When someone who is not an approved member opens any link to the app, they see only the sign-in and join page: no runs, places or names.
+- [ ] When someone asks to join, they must confirm their email address and that they are 18 or over, and then wait for approval.
+- [ ] When an organiser approves a request, that person is emailed and can sign in. When one declines, the request is deleted without an email, and the person can ask again (A8).
+- [ ] While requests are waiting, organisers see them in the app and get at most one email a day about them (A2).
 
-### R2. People join by invite link and sign in with an emailed code
-- [ ] Given a valid invite link, when a person completes F4, then they are a member without further approval (A2).
-- [ ] Given a person joining, when they do not confirm they are 18 or over, then they cannot join.
-- [ ] Given an email address that is not a member's, when someone tries to sign in without an invite link, then they do not get in.
-- [ ] Given a member signed in on a phone, when they return within 90 days of their last visit, then they are still signed in (A3).
-- [ ] Given an organiser replaces the invite link, when someone uses the old one, then they cannot join, and existing members are unaffected.
+### R2. Members sign in as themselves
+- [ ] When a member enters their email address, they receive a code that signs them in, with no password (A3).
+- [ ] Given a member signed in on a phone, when they open the app there within the next 90 days, they are still signed in (A3).
+- [ ] Given a signed-out member opened a link to a run, when they sign in, they arrive at that run.
 
 ### R3. Organisers manage people
-- [ ] Given an organiser, when they make a member an organiser or reverse it, then that person's permissions change on their next action.
-- [ ] Given an organiser removes a member, then that person loses access at once, their name, email and all replies are deleted, and the app offers to replace the invite link.
-- [ ] Given only one organiser remains, when they try to step down, leave or be removed, then the app refuses and says why.
+- [ ] An organiser can make a member an organiser, and undo it.
+- [ ] When an organiser removes a member, that person loses access at once and their name and email are deleted everywhere, including from past runs.
+- [ ] The last remaining organiser cannot be removed or made an ordinary member.
+- [ ] Only organisers see the member list and email addresses. Ordinary members see names only on a run's list of who is coming (A4).
 
-### R4. Thursday runs appear automatically
-- [ ] Given the weekly schedule of Thursday 7pm, when a member opens the app, then the next 4 Thursdays are listed (A4), each marked "Place to be confirmed" until an organiser sets it.
-- [ ] Given an organiser cancels one Thursday, then it is shown as cancelled, is not created again, and other weeks are unaffected.
-- [ ] Given an organiser changes the weekly day or time, then future weekly runs that nobody has edited, shared or replied to move to it. The others stay as they are, are listed to the organiser, and get no second run that week.
+### R4. The next run is the first thing members see
+- [ ] When a member opens the app, the next run is at the top with its day, date, time and meeting point, or "Meeting point not confirmed yet".
+- [ ] A run stays at the top until the end of its day, even if it has started or is cancelled, so nobody mistakes next week's details for tonight's.
+- [ ] When a member taps a confirmed meeting point, their phone's map opens at that spot.
+- [ ] When a member returns to the app after leaving it open, it shows the current details within 5 seconds on a 4G phone (A5).
 
-### R5. Organisers add and edit runs
-- [ ] Given an organiser, when they add a run with a date, time and optional place, then it appears in the list in date order.
-- [ ] Given any upcoming run, when an organiser edits it, then they can change date, time, place, map link and a note for distance or pace.
-- [ ] Given an ordinary member, when they view a run, then they have no way to add, edit or cancel one, including by calling the server directly.
+### R5. Thursday runs appear by themselves
+- [ ] At any time, the next 4 Thursdays are listed at 7pm local time (A6), each "Meeting point not confirmed yet" until an organiser picks a place.
+- [ ] Given a Thursday was cancelled or changed, when the app adds later Thursdays, that one stays as the organiser left it.
 
-### R6. The run page shows what is true now
-- [ ] Given a run with a place, when a member opens it, then date, time and place are visible on a phone without scrolling, and a map link, if set, opens in a maps app. Without a link there is no map button, so the app never guesses a location.
-- [ ] Given the date, time or place was changed after first being set, then the page shows "Changed", the current value, and every earlier value crossed out.
-- [ ] Given a run has started, then it stays in the list for 3 more hours (A9), after which only its link opens it.
-- [ ] Given a cancelled run, then its page and its list entry say "Cancelled" and replies are closed. An organiser can reinstate it before its start time, with the same link and replies.
+### R6. Only organisers add and change runs
+- [ ] An organiser can add a run on any date, and change the date, time, place and notes of any upcoming run. Notes are optional, for example distance.
+- [ ] For the place, they can pick a saved place or enter one for that run only, by name and a pin they put on a map. They can also leave it unconfirmed.
+- [ ] Organisers can add, change and remove saved places, each with a name, a map pin and optional directions.
+- [ ] When an organiser moves a saved place's pin, upcoming runs there move too and follow R8, with one email per person however many runs are affected. Correcting its name or directions updates those runs without an email or a "Changed" label. Removing a place leaves runs already using it as they are.
 
 ### R7. Members say whether they are coming
-- [ ] Given an upcoming run, when a member replies, then they can change that reply until the start time.
-- [ ] Given a run, when any member opens it, then they see the names of those coming and not coming, and the number coming (A6).
-- [ ] Given a run's time or place changes, then replies are kept. Given its date changes, then replies are cleared and the prepared message asks people to reply again (A5).
+- [ ] Until a run starts, a member can say they are coming, and change their mind, with one tap each.
+- [ ] Every member can see the names and number of people coming.
 
-### R8. The app prepares WhatsApp messages
-- [ ] Given a run, when an organiser taps "Share in WhatsApp", then WhatsApp opens with the day, date, time, place (or "place to be confirmed") and run link filled in.
-- [ ] Given an organiser has just changed the date, time or place of a run, or cancelled it, then the screen offers a message that starts with "CHANGED" or "CANCELLED" and gives the new details.
-- [ ] Given WhatsApp is not on the device, then the organiser can copy the message instead.
+### R8. Changes reach everyone who is coming
+- [ ] When an organiser changes the date, time or place of an upcoming run, or cancels it, everyone coming is emailed within 5 minutes (A5) with the old and new details and a link.
+- [ ] When a place is confirmed for the first time, people who already said they are coming are emailed it (A7). This does not count as a change: the run is not marked "Changed".
+- [ ] A changed run shows "Changed", with the old and new details, and a cancelled one "Cancelled", until the end of its day.
+- [ ] Changing only the notes sends no email.
 
-### R9. Members can leave
-- [ ] Given a member chooses to leave and confirms, then their name, email and replies are deleted.
+### R9. The app writes the WhatsApp message
+- [ ] For any upcoming run, an organiser can open WhatsApp with a message already written: day, time, place, anything changed or cancelled, and a link to the run. They choose the group and send it.
 
 ## Data and integrations
 | Data | Contents | Kept where | Kept for how long |
 |---|---|---|---|
-| Members | Name, email, role | App database | Until they leave or are removed |
-| Runs | Date, time, place, map link, note, status | App database | 30 days after the run (A7) |
-| Replies | Member, run, coming or not | App database | Deleted with the run or member |
+| Members | Name, email, role | The app's database | Until removed, then deleted (Q1) |
+| Join requests | Name, email | The app's database | Until approved or declined (A8, Q1) |
+| Runs and who is coming | Date, time, place, notes, names | The app's database | 30 days after the run (A8, Q1) |
+| Saved places | Name, map position, directions | The app's database | Until removed |
 
-External services:
-- Email sending, for sign-in codes only. If it is down, signed-in members are unaffected; others see a message to try again later.
-- WhatsApp, opened through a share link. No WhatsApp account or paid service is connected to the app.
+- Email service: sends codes and alerts. Failures are covered below.
+- WhatsApp: opened with a message ready. The app cannot post to the group or read it.
+- The phone's map app: opened from a meeting point.
 
 ## Edge cases and failures
 | Situation | Expected behaviour |
 |---|---|
-| Two organisers edit the same run at once | The second to save is shown the first one's change and must confirm before replacing it |
-| No signal at the meeting point | The last version of a run page seen on that phone still opens, marked with when it was last updated; a reply that fails to send says so and is not shown as saved |
+| A change is saved but the emails fail | The change stands. The organiser is told who was not emailed, and to use WhatsApp. |
+| A sign-in code cannot be sent | The app says so and asks the person to try again later. People already signed in are not affected. |
+| Two organisers edit one run at the same time | The second to save is shown the first one's change and must confirm before replacing it. |
+| A run was cancelled by mistake | An organiser can restore it. Everyone who was coming is still listed, and is emailed. |
+| The phone has no signal | The app says it cannot load the latest details. It never shows an old place as if it were current. |
 
 ## Constraints
-- All times are the club's local time, set once during setup and never converted.
-- Works in the current Safari on iPhone and Chrome on Android; nothing to install.
-- The run page appears within 3 seconds on a 4G phone.
-- The club has no technical person: everyday tasks, including those in R3, need no technical knowledge, and the build ends with a plain-language setup and handover guide.
+- Works in the browser on current iPhones and Android phones, with nothing to install (A9).
+- The organisers are not technical: everything in R3, R5 and R6 is done inside the app, and the build includes written steps for putting it online and naming the first organiser.
+- Running costs stay under about 10 a month in the club's currency (A10).
+- The email service can send at least 200 emails in an hour (A5).
 
 ## Decisions
 | # | Decision | Why |
 |---|---|---|
 | D1 | As requested: an app for the user's running club | |
-| D2 | The first version is about organising runs | Posts get buried and people go to the wrong place |
-| D3 | WhatsApp stays for chat | |
-| D4 | Members only, by invitation; about 60 people | |
-| D5 | Only organisers post and change runs; there are four | |
-| D6 | Runs are Thursdays at 7pm with a changing place, plus an extra run some Sundays | |
-| D7 | Changes are announced only through WhatsApp, with a message the app prepares and a person sends | |
-| D8 | Everyone meets at one place and time per run | They split by pace once there |
-| D9 | Members are adults only | |
+| D2 | The first version only organises runs | Runs posted in WhatsApp get buried and people go to the wrong place |
+| D3 | Build their own, rather than use an existing product | |
+| D4 | WhatsApp stays for chat | |
+| D5 | Only named organisers, currently four, post and change runs | |
+| D6 | People ask to join and an organiser approves them; adults only | |
+| D7 | One group, one meeting point and one list per run | They split by pace once there |
+| D8 | Runs are on Thursdays at 7pm, plus an extra run some Sundays | |
+| D9 | Changes and cancellations are emailed to everyone coming, and the app writes a WhatsApp message | |
+| D10 | Thursdays are added automatically; an organiser picks the place from saved ones, currently three | |
 
 ## Assumptions
 | # | Assumption | Why this default | If it is wrong |
 |---|---|---|---|
-| A1 | 40 members within 4 weeks counts as success | About two thirds of the club | Only the target changes |
-| A2 | Anyone with the invite link joins without approval | Fewer chores for four organisers | An approval step and waiting list are added |
-| A3 | Sign-in is by emailed code, lasting 90 days | No passwords to forget | Another sign-in method replaces it |
-| A4 | Four Thursdays are shown ahead | Enough to plan a month | One number changes |
-| A5 | Moving a run to another date clears its replies | People agreed to a different day | Replies are kept and may be wrong |
-| A6 | All members see who is and is not coming | It is a club whose members know each other | Lists become visible to organisers only |
-| A7 | Past runs are deleted after 30 days, and there is no list of them | Nobody asked for a history, and it keeps little personal data | A history page is added and runs are kept longer |
-| A8 | A web app, not an app store app | Opens straight from a WhatsApp link | Store accounts, reviews and two app versions are added |
-| A9 | A run stays listed for 3 hours after it starts | Latecomers can still find the place | One number changes |
+| A1 | Success is judged over 8 Thursdays | Long enough to include some changes | Only the measure changes |
+| A2 | Organisers are emailed about join requests at most daily | Nobody is left waiting unnoticed | Change how often, or remove it |
+| A3 | Sign-in uses an emailed code and lasts 90 days | No passwords to forget | A different sign-in is built |
+| A4 | All members see who is coming; only organisers see emails | Members need to know who to expect | Show attendance to organisers only, or the member list to everyone |
+| A5 | 5 seconds, 5 minutes and 200 emails an hour | Enough for a change made at 5pm for 7pm | Targets change |
+| A6 | 4 Thursdays ahead, in the club's time zone, set when it goes online | A month is enough to plan | Change one setting |
+| A7 | Confirming a place emails those already coming | They signed up without knowing where | Fewer emails; members must check the app |
+| A8 | Old runs are deleted after 30 days, declined requests at once and without an email | Nobody asked for history | Keep more, and add a way to see it; add a "declined" email |
+| A9 | A website opened from a link, not an app-store app | One version for all phones, no store fees | Adds app-store builds and accounts |
+| A10 | About 10 a month is acceptable | Enough for 60 people | Limits which services can be used |
 
 ## Open questions
 | # | Question | Who can answer | What it blocks | Until then |
 |---|---|---|---|---|
-| Q1 | Who owns and pays for the hosting, web address and email accounts? | The organisers | Step 7 | Build and test on the builder's computer, with test phones on the same network and sign-in codes caught locally; open no accounts for the club |
-| Q2 | What privacy notice must members see when joining? | A privacy adviser or the club's athletics body | Step 7 | The join screen has a place for the notice; no real members are invited |
+| Q1 | What do the privacy rules in the club's country require for members' names, emails and attendance: what to tell them, how long to keep it, how to delete it? | The club committee, with a data protection adviser | Inviting real members (step 7) | Build and test with invented people only |
+| Q2 | Who will own and pay for the hosting, web address and email accounts? | The organisers | Putting it online (step 7) | Build and test on the builder's computer |
 
 ## Build order
-1. Joining, sign-in and access control, with a way to set up the first organiser (R1, R2). Check: an invited test person gets in, and one without the link does not.
-2. Roles, removing and leaving (R3, R9). Check: a removed test member loses access at once.
-3. Adding, editing and showing runs (R5, R6). Check: a Sunday run can be added, moved and cancelled, and members cannot edit it.
-4. Automatic Thursdays (R4). Check: four Thursdays appear, and a cancelled one does not return.
-5. Replies (R7). Check: two test members reply and each sees the other.
-6. WhatsApp messages (R8). Check: on an iPhone and an Android phone, a changed run produces the right message and its link opens the run.
-7. Put it online with the handover guide, once Q1 and Q2 are answered. Check: all four organisers complete F1 and F3 on their own phones before members are invited.
+1. Sign-in, joining and approval (R1, R2). Check: an unapproved person sees no club information; an approved one signs in with a code.
+2. Managing people (R3). Check: a removed member loses access at once; the last organiser cannot be removed.
+3. Saved places, and adding and changing runs (R6). Check: an organiser adds a Sunday run at a one-off place; a member cannot.
+4. Automatic Thursdays and the members' view (R4, R5). Check: 4 Thursdays are listed as not confirmed, and a cancelled one does not come back.
+5. Saying you are coming (R7). Check: two members sign up, one withdraws, and the list is right for both.
+6. Emails and the WhatsApp message (R8, R9). Check: moving a run emails only those coming, confirming a first place does not mark it "Changed", and WhatsApp opens with the new place. Use test inboxes until step 7.
+7. Put it online, once Q1 and Q2 are answered. Check: on one iPhone and one Android phone, go through F1 to F4 with real emails and links opened from WhatsApp.

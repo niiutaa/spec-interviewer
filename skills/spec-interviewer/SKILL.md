@@ -2,6 +2,8 @@
 name: spec-interviewer
 description: Interviews the user about a vague idea, asking only questions whose answers change what gets built, and writes a precise spec they can approve and hand to a new session. Also finds and resolves gaps in an existing spec. Use only when the user asks for spec-interviewer by name, or asks to be interviewed to produce a spec. Never builds anything.
 license: All rights reserved. See LICENSE
+metadata:
+  version: "1.1.0"
 ---
 
 # Spec interviewer
@@ -11,8 +13,9 @@ Request: `$ARGUMENTS`
 If that line still shows a placeholder, take the request from the user's message. If there is no request, ask what they want to build and wait.
 
 - **An idea**: run steps 1 to 7.
-- **A path to an existing spec**: read [Existing spec](#existing-spec) first.
-- **Limit on questions**: 10 by default, 3 with `--quick`, 20 with `--deep`. Count each question, not each round. Every question counts, including "which answer wins?" and "which project first?", except those in step 6. The limit is a maximum, not a target.
+- **A path to an existing spec**: read [Existing spec](#existing-spec) first. If it looks like a path but no such file exists, say so and ask; do not treat it as an idea.
+- **Limit on questions**: 10 by default, 3 with `--quick`, 20 with `--deep`. Count each question, not each round. Every question counts, including "which answer wins?" and "which project first?", except those in step 6. The limit is a maximum, not a target. Options may stand anywhere in the request; if one is unknown, say so and use the default.
+- **When the limit is used up**, stop asking. Every point that still passes step 3 goes under Open questions, with the default the build uses until it is answered.
 
 ## Rules that always apply
 - Write only the spec. Do not write code, install packages, change any other file or start building, even if asked midway: finish or stop the spec first.
@@ -47,7 +50,12 @@ If nothing passes, ask nothing: show the restatement and go to step 5.
 ## 4. Interview
 Ask with the app's question tool if there is one (`AskUserQuestion` in Claude Code). Otherwise ask numbered questions in chat with lettered options. Then wait for the answer.
 
-- Ask 1 to 3 related questions per round. Never put a question in the same round as one it depends on.
+With a question tool:
+- It may hide what you wrote before it. Put the restatement in your message and also, in one sentence, in the first question.
+- Put each option's build difference in its description. Do not add an "Other" option if the tool adds one.
+- If it closes without an answer, that is not "you decide". Ask the same questions in chat and wait.
+
+- Ask 1 to 3 related questions per round. Number them on from the last round, never from 1 again. Never put a question in the same round as one it depends on. If its wording or options need another answer first ("for that job", "if you chose a"), hold it for the next round. When asking which job or project comes first, ask only that.
 - Offer 2 to 4 concrete options where possible: your recommendation first, marked "(Recommended)", each saying what would be built differently. A free answer is always allowed. For a question about a fact, such as what they use today, give no recommendation, but each option still says what would be built differently.
 - Before sending, check every option of every question for its build difference. If two options lead to the same build, merge them. If all do, drop the question.
 - Use plain language at the user's technical level. Explain any necessary term in a few words.
@@ -57,9 +65,10 @@ After each round, drop the questions the answers settled. Add only new ones that
 
 | If | Then |
 |---|---|
-| "You decide" or "I don't know" | Take the recommended default, record it as an assumption, move on. |
+| "You decide" or "I don't know" | Take the recommended option, or the most likely one if none was recommended. Record it as an assumption and move on. |
 | Two answers conflict, or an answer conflicts with the idea | Show both and ask which wins, before any other question. If the limit is used up, record it as an open question. |
 | An answer makes the project much larger | Say so and offer a smaller version. |
+| A product the user may already have, or could buy cheaply, does the job | Say so once, as something to check. If they want their own, carry on. |
 | The idea holds several separate projects | Say so and ask which to specify first. |
 | The idea is too large for one build | Propose a realistic first version in the first round and ask about that. |
 | "Enough" | Stop asking for good, including in step 6. Every point that would have been a question goes under Open questions, with the default the build uses until it is answered. Do not file it as an assumption. |
@@ -68,6 +77,8 @@ Stop as soon as nothing passes step 3, even after one round.
 
 ## 5. Write the spec
 Follow [references/spec-template.md](references/spec-template.md). Save to `specs/<short-name>.md` in the project. If the file exists, ask before overwriting or use another name. If there is no project folder, give the spec as a file, or in chat if files are not possible.
+
+Then count the words. If it is over the length for its type, cut once: merge criteria that test the same rule, remove what is said twice, and drop what any competent builder would settle well. Never cut a decision, an open question or a rule about money, privacy or lost data.
 
 ## 6. Check the spec, once
 Give a separate agent with no conversation history only the spec: its path or text, plus read access to the code if the spec changes an existing codebase. In Claude Code use a read-only agent such as `Explore`, never a fork. Tell it nothing else about the conversation. Prompt:
@@ -82,13 +93,14 @@ For each finding:
 - Any sensible choice would do: leave it to the builder. Do not add text for it.
 - Passes step 3: ask the user, in one final round of at most 3 questions. After "enough", record it as an open question instead.
 
-Do not repeat this step.
+Prefer changing a sentence to adding one: the spec should not grow by more than a tenth here. Then count the words again, and if it is over its length, cut once more in the same way. Reread it once yourself, so that the changes contradict nothing. Do not repeat the check.
 
 ## 7. Hand over
 Show:
 - the path to the spec
 - a summary of at most 5 lines
 - the 3 assumptions most worth checking, each with what changes if it is wrong
+- if the spec is still over its length, its word count and what takes the space
 
 Ask the user to approve it or request changes. After changes, show what changed and ask again.
 

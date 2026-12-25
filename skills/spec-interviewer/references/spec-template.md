@@ -3,8 +3,10 @@
 Include only sections that apply, in this order.
 
 ## Length
-The user has to read all of it before approving. Aim for under 900 words for a script or small tool, 1,300 for a change to existing code, and 1,800 for an app. Go over only if a requirement would be lost, never to cover details that any competent builder would settle well.
-- State each fact once. Do not repeat a requirement under Edge cases or Constraints.
+The user has to read all of it before approving. Aim for under 900 words for a script or small tool, 1,300 for a change to existing code, 1,800 for an app, and 2,300 for an app that handles payments or several kinds of user. Go over only if a requirement would be lost, never to cover details that any competent builder would settle well.
+- State each fact once. Do not repeat a requirement under Main flows, Edge cases or Constraints.
+- Main flows give the order of events in one line per step. The rules belong in the requirements.
+- Write 1 to 4 criteria per requirement. Leave out "Given" when the situation is obvious.
 - An assumption earns its row only if the user might object to it. Leave the rest to the builder.
 - Do not list exact wording, tie-breaking or field limits unless the user or an existing program depends on them.
 - What the original request already stated goes into one Decisions row, "As requested", not one row per item.
@@ -46,7 +48,7 @@ How we will know it works: observable results.
 
 ## Requirements
 ### R1. <Behaviour in one sentence>
-- [ ] Given <situation>, when <action>, then <result>.
+- [ ] (Given <situation>,) when <action>, then <result>.
 
 ## Data and integrations
 | Data | Contents | Kept where | Kept for how long |
@@ -85,3 +87,4 @@ Technology, performance, privacy, budget, deadline.
 - Every assumption is labelled as one.
 - Every requirement traces to the request, an answer, or something the request cannot work without. Move the rest to Out of scope.
 - No secrets or personal data.
+- The word count is within the length for its type, or the extra words carry requirements.

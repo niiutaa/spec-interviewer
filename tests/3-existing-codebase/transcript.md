@@ -1,5 +1,3 @@
-# Test 3: transcript
-
 **User:**
 
 /spec-interviewer let customers cancel their own booking
@@ -8,59 +6,104 @@
 
 **Skill:**
 
-Here is how I understand the idea. Please correct anything that is wrong while you answer.
+I've read the project. Here is how I understand the idea:
 
-Customers who are signed in can cancel one of their own upcoming bookings from the "My bookings" page, without having to contact the studio (my guess: today they ask staff to do it). The booking stays visible, greyed out, and the first person on the waiting list is told by email that a place is free. It works if customers can cancel without staff help, any refund goes out automatically, and freed places get a chance to be filled (my guess).
+Customers who booked a pottery class can cancel that booking themselves from the "My bookings" page. This saves them from having to contact staff (my guess). It works if the booking shows as cancelled, any refund due goes back to their card without staff doing anything (my guess), and the first person on the waitlist is told a place is free.
 
-The code already settles several points, so I won't ask about them: bookings are marked as cancelled and never deleted, the change is logged, emails are queued and retried, and the waiting list notifies people but does not book for them. Partial refunds are possible, but there is no rule yet for customer cancellations. The only existing rule is a full refund when staff cancel a whole class.
+The code already settles several points, so I won't ask about them:
+- Cancelled bookings are kept and shown greyed out.
+- Every cancellation is logged.
+- A failed email never undoes a cancellation.
+- Partial refunds are possible.
+- The waitlist tells the next person but does not book for them.
 
-**1. When a customer cancels in good time, what do they get back?**
-- **A. The full amount, back to their card (Recommended).** Uses the refund function you already have.
-- **B. The amount minus a cancellation fee.** Also a card refund, but the fee must be shown before they confirm. Tell me the fee, fixed or a percentage.
-- **C. Credit for a future class.** No card refund. This is a noticeably larger project: the system has no credits today, so it needs balances and a way to pay with them.
+One question first, because the next one depends on it.
 
-**2. What happens when a customer cancels late, close to the start of the class?**
-- **A. They can still cancel until the class starts, but get nothing back (Recommended).** The page warns them before they confirm, and the place is still freed for someone else.
-- **B. They can no longer cancel online.** The button disappears after the deadline and they have to contact the studio.
-- **C. They get part of the money back.** Tell me how much. The page shows the amount before they confirm.
-- **D. There is no "late".** The same rule as in question 1 applies until the class starts.
+**1. A customer cancels a class they have paid for. What do they get back?** If you already have a published cancellation policy, tell me what it says and I'll use that.
 
-For A, B or C, also tell me how many hours before the class "late" begins. I suggest 48 hours, to leave time to fill the place. If you already publish a cancellation policy, give me its rule and I'll use that instead.
+- **a) Full refund up to a deadline, nothing after it (Recommended).** I'd use 24 hours before the class unless you give another number. Build: one deadline check, and the page shows whether a refund is still due before the customer confirms.
+- **b) A refund that shrinks as the class gets closer**, for example 100% up to 7 days before, 50% up to 24 hours before, then nothing. Build: several deadlines with percentages, partial refunds, and the exact amount shown before confirming.
+- **c) Always a full refund, until the class starts.** Build: the simplest version, with no refund deadline. The studio carries the cost of last-minute cancellations.
+- **d) Credit towards another class instead of money.** Build: much larger. It needs customer balances and a way to pay with credit when booking, and neither exists today.
 
-You can reply briefly, for example "1A, 2A, 48 hours", or answer in your own words.
+Reply with a letter, or describe your own rule. If a correction to my summary is needed, add it to the same reply.
 
 ---
 
 **User:**
 
-1A, 2A, 48 hours. Our booking terms already say that: full refund up to 48 hours before, nothing after.
+a, but 48 hours. Our booking terms already say that: full refund up to 48 hours before, nothing after.
 
 ---
 
 **Skill:**
 
-The spec is ready for your review: `specs/cancel-booking.md`
+Noted: a full refund up to 48 hours before the class and nothing after, matching your booking terms.
+
+This is the last question, unless checking the finished spec turns up something only you can answer.
+
+**2. It's the evening before the class, and a customer who can no longer come opens "My bookings". They are past the 48 hours, so no refund is due. What can they do?**
+
+- **a) They can still cancel, without a refund, until the class starts (Recommended).** Build: the confirmation says clearly that no money comes back. The place becomes free, and the first person on the waitlist is told. The studio keeps the first payment and may sell the place again.
+- **b) They can't cancel online any more.** Build: the cancel button is replaced by a note that the deadline has passed and to contact the studio. The place stays taken and the waitlist is not told, so it may sit empty.
+- **c) They can cancel, and get their money back only if someone else takes the place.** Build: larger. Each late cancellation has to be linked to the booking that fills it, with a refund sent later and an extra email. It is also more generous than your current terms, so those would need changing.
+
+Reply with a letter, or describe your own rule.
+
+---
+
+**User:**
+
+a
+
+---
+
+**Skill:**
+
+The spec is written and waiting for your approval: `specs/cancel-booking.md`
 
 **Summary**
-- Customers cancel their own upcoming bookings from "My bookings", after a confirmation page showing the exact refund.
-- They get a full card refund up to 48 hours before the class. After that they can still cancel until it starts, with no refund.
-- If the refund fails, the booking stays active and they can try again. Money is never refunded twice.
-- Each cancellation is logged, confirmed by email, and offered to the first person on the waiting list.
+- Customers cancel their own upcoming bookings from "My bookings", after a confirmation that shows exactly what they get back.
+- There is a full automatic refund up to 48 hours before the class. After that they can still cancel until it starts, but get nothing back.
+- The booking stays on record, the place becomes free, and the first person on the waitlist is told.
+- A booking is never refunded twice, even after a double click or if staff cancel the class at the same moment.
+- Not included: staff cancelling for a customer, confirmation emails, and moving a booking to another class.
 
-**How it was checked**
+**The 3 assumptions most worth checking**
+1. **The refund fails for a technical reason (A1).** The booking stays active and the customer has to try again. If they first confirmed before the 48 hours, they still get the full refund, even if the retry is later. If this is wrong, the app would cancel at once and retry the refund in the background, or judge each attempt by its own time.
+2. **A customer cancels late without a refund, then staff cancel the whole class (A2).** That customer still gets nothing. If this is wrong, cancelling a class must also refund the late cancellations.
+3. **A cancellation can't be undone (A4).** The customer books again if places remain. If this is wrong, the build needs an undo period, and the waitlist email has to wait until it ends.
 
-A separate read-only `Explore` agent read only the spec and the code, without our conversation. I made these changes as a result:
-- **Interrupted refunds:** the spec now says what happens if a refund is interrupted or refused and the customer tries again. This allows a small database addition.
-- **Double refunds:** the existing refund and class-cancellation code can record a refund twice, or stop partway, if staff cancel the class at the same moment. The spec now allows limited fixes there.
-- **Payments outside Stripe:** a rule now covers bookings that weren't paid by card.
-- **Freed places:** if booking creation still counts cancelled bookings as taken, that must be fixed before release.
-- **Missing code:** the builder must stop and ask instead of inventing the missing parts described below.
+**Two open questions**
+- **Before building step 3 (the page itself):** the page templates, the sign-in code and the code that makes bookings are not in this project folder. Your developer needs to say where they are. Steps 1 and 2 can be built without them.
+- **Before release:** a lawyer or consumer-law adviser should confirm that "nothing after 48 hours" is allowed as your terms word it, including the case in assumption 2.
 
-**Assumptions most worth checking**
-1. **If the refund fails, the booking is not cancelled (A3).** If you would rather cancel at once, the build needs a way to follow up failed refunds.
-2. **All paid bookings went through Stripe, or nearly all (A5).** Any others can't be cancelled online while a refund is due, and the customer is told to contact the studio. If you often take cash, staff need a way to see and pay those refunds.
-3. **A customer who cancelled late gets nothing, even if staff later cancel the whole class (A4).** If they should be refunded then, class cancellation must change too.
+**How the spec was checked**
+A separate read-only agent (type `Explore`) that had not seen our conversation read the spec against your code. It raised three points:
+- **Retrying after the deadline:** the spec contradicted itself when a refund failed in time and the customer retried too late. The first confirmation now counts, and its time is recorded before the refund is attempted.
+- **Staff fixing failed refunds by hand:** the spec relied on this, but there is no staff tool for it. I removed it, because the app now handles the case itself.
+- **The missing files:** this was already an open question. I made clearer that it also prevents checking that cancelled bookings free up a place.
 
-**One open question blocks steps 3 and 4, and the release.** The page templates, sign-in, booking creation and email worker are not in this project folder. Steps 1 and 2 can be built and tested without them, but customers can't use the feature until that code is available. Where is it?
+I made these changes after the check and reread them myself. The agent has not seen the final version.
 
-Do you approve the spec, or would you like changes? You can approve it now and answer the open question later. Once you approve, I'll mark it as approved and give you the line to start the build in a new session.
+Do you approve the spec, or would you like changes?
+
+---
+
+**User:**
+
+Approved.
+
+---
+
+**Skill:**
+
+The spec is now marked `Status: Approved (2026-12-25)`. I haven't built anything.
+
+To start the build, open a new session in the project folder and paste this line:
+
+`Read specs/cancel-booking.md and build it in the order given under "Build order", checking each step before the next. Ask me before departing from the spec.`
+
+Two things are still open:
+- **Step 3 (the "My bookings" page) is blocked** until your developer says where the page templates, the sign-in code and the code that makes bookings are. Steps 1 and 2 can start now.
+- **Before release**, have a lawyer or consumer-law adviser confirm the "nothing after 48 hours" rule, including when staff later cancel the whole class.

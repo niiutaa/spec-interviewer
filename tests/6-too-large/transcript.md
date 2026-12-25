@@ -1,5 +1,3 @@
-# Test 6: transcript
-
 **User:**
 
 /spec-interviewer a competitor to Airbnb
@@ -8,179 +6,133 @@
 
 **Skill:**
 
-I'll interview you, then write a spec you can approve. I won't build anything. The project folder is empty, so I'm treating this as a new product.
+Here is how I understand the idea. Please correct anything that is wrong.
 
-**What I understand so far**
+You want a service where people list places to stay and travellers find and book them, as an alternative to Airbnb. It is for hosts and guests who are unhappy with Airbnb, for example with its fees or with how hard it is to find the right kind of place (my guess). It succeeds when real guests complete stays they booked through it (my guess).
 
-You want a marketplace where hosts list places to stay and guests find and book them, as an alternative to Airbnb. It is for hosts and travellers who are unhappy with Airbnb's fees, rules or choice of places (my guess). Success is hosts listing real places and guests completing stays through it (my guess).
+All of Airbnb is too large for one build: it includes payments, payouts to hosts, refunds, messages, reviews, disputes and identity checks. I suggest starting with a website, not phone apps, for one town or region. Hosts there list places, and guests search by date and book. The project folder is empty, so I assume we start from zero.
 
-Please correct anything that's wrong there.
-
-**This is too big for one build**
-
-Airbnb also has payouts, reviews, disputes, identity checks, dynamic pricing and mobile apps. I suggest this first version, as a website that also works on phones:
-- Hosts list a place with photos, a nightly price and a calendar.
-- Guests search by location and dates, then ask to book.
-- The host accepts or declines, and accepted dates are blocked so they can't be booked twice.
-
-Reviews, disputes, dynamic pricing and mobile apps would come later. Question 3 is about how much of the money side to include.
-
-**Questions (3 of at most 10)**
-
-**1. What is this for?**
-- a) A real business: it needs real accounts, a way to handle problem listings, and legal and tax questions answered before launch.
-- b) A prototype to show investors, partners or early hosts: the main screens work, with sample listings and no real bookings.
-- c) A learning or portfolio project: a complete working app, but with sample data and no real money.
+**1. Which first version do you want?**
+- **A. Demand test (Recommended).** Guests send a booking request and the host accepts or declines. The accepted dates are then blocked, and guest and host arrange payment themselves. No money passes through the site, so there are no payouts or refunds to build. It is the cheapest way to learn whether hosts and guests will come.
+- **B. Real launch with payments.** Guests pay on the site, you keep a fee, and hosts are paid out. This adds a payment provider, host identity checks, cancellation and refund rules, and an admin area for problems. It is a much larger build, with legal and tax questions for a professional.
+- **C. Demo to show or learn from.** It looks like the full booking flow, but with invented listings and test payments. There are no real users, so no host checks, payouts or admin area.
 
 **2. Why would someone use this instead of Airbnb?**
-- a) It focuses on one region or one kind of stay, such as cabins, pet-friendly homes or long stays (Recommended, because a small marketplace fills up more easily). Listings and search are built around what matters for that niche. Please tell me which one.
-- b) It costs less: for example, hosts pay a flat subscription instead of a cut of each booking. That means building host plans and billing, and showing clear price comparisons.
-- c) It is more trustworthy: every host or place is checked before going live. That means building an application, review and approval process.
-- d) Something else: tell me in your own words.
+- **A. It specialises in one kind of stay or traveller (Recommended),** such as pet owners, remote workers or wheelchair users. Listings get special details and search filters for that group. If you choose this, tell me which group. It is easier to stand out this way than by offering everything to everyone.
+- **B. It costs less.** Hosts pay a fixed price or a very low fee, and guests see the full price from the start. The build centres on host plans and clear price breakdowns.
+- **C. The places are hand-picked.** Hosts apply, and you approve each place before it appears. This adds an application form, a review queue and quality rules.
+- **D. Something else.** Tell me in your own words.
 
-**3. In the first version, how far should a booking go?**
-- a) Request and accept only (Recommended). The guest and host arrange payment between themselves. This is the smallest build, but you can't take a cut of bookings, and guests have less protection.
-- b) Payment on the site. The guest pays when the host accepts, and the host is paid out later. This adds a payment provider, refunds, cancellation rules and host payouts, so it is a much larger build. If you chose 1b or 1c, it would run in the provider's test mode.
-- c) Enquiries only. Guests message the host and they agree everything elsewhere. There is no booking record, and hosts update their calendars by hand.
-
-You can reply briefly, for example "1a, 2a cabins in Scotland, 3a", or in your own words. "You decide" is fine for any of them, and "enough" stops the questions.
+You can reply briefly, for example "1A, 2A, pet owners", or in your own words. If you are unsure, say "you decide" and I will take the recommended option and mark it as an assumption. Say "enough" at any time and I will stop asking and write the spec.
 
 ---
 
 **User:**
 
-1a, a real business. 2a, people travelling with dogs, especially big ones or more than one. 3b, I want to take payment on the site and keep 8% from the first booking, otherwise it isn't a business.
+1B, a real business. I want to take payment on the site and keep 8% from the first booking. 2A, people travelling with dogs, especially big ones or more than one. France, in French and English.
 
 ---
 
 **Skill:**
 
-That's clear: a real business for people travelling with dogs, especially big dogs or several, with payment on the site and 8% kept from the first booking.
+Thanks. This is what I now have:
 
-**Taking payment makes this a much larger build.** It adds a payment provider, host payouts, refunds and cancellations. To keep the first version realistic, I suggest one simple path:
-- The host accepts, the guest pays the full amount, and the host is paid after check-in.
-- Split payments, changes to paid bookings, discounts and automatic pricing come later.
+- **Business:** a real booking site for places to stay anywhere in France, in French and English.
+- **Guests:** people travelling with dogs, especially large dogs or more than one.
+- **Money:** guests pay on the site. I read "8% from the first booking" as 8% of every booking, starting from day one, not only a guest's first booking. Tell me if that is wrong.
 
-Tell me if you need any of those from day one. Holding guests' money, taxes and short-let rules need a qualified person, so I'll list them in the spec as open questions rather than guess.
+The next three questions decide most of the payment and booking work.
 
-**Questions (6 of at most 10 after this round)**
+**3. A guest with two large dogs picks a place and dates. When is the booking confirmed?**
+- **A. When the host accepts (Recommended).** The guest describes their dogs and the amount is reserved on their card. The host has 24 hours to accept, and the guest is only charged if they do. This adds accept and decline steps, reminders and expiry. Hosts keep control over which dogs come, which may make them more willing to list.
+- **B. Immediately.** Each host sets limits on the number and size of dogs. If the guest's dogs fit, they pay and the booking is confirmed. There is no waiting step, but the dog rules must be precise enough for the site to check.
+- **C. Each host chooses A or B.** This is the most flexible, but both paths must be built and tested.
 
-**4. Where will the first listings be?**
-- a) One country (Recommended). One currency, one set of rules and one payout setup. Please tell me which country, and the region if you're starting smaller.
-- b) Several countries from the start. This adds multiple currencies, payouts across borders, and different tax and letting rules for each country. Please tell me which ones.
+**4. A guest cancels ten days before arrival. Who decides how much they get back?**
+- **A. One rule for the whole site (Recommended).** For example, a full refund up to a set number of days before arrival, and nothing after that. The site calculates every refund the same way. If you choose this, tell me the rule you want, or I will propose one.
+- **B. The host picks from two or three ready-made policies,** such as flexible or strict. This adds a choice for each listing, and the policy must be shown and saved with each booking.
+- **C. You decide each case yourself.** The site only collects cancellation requests, and you approve each refund in the admin area. There is less to build, but more daily work and less certainty for guests.
 
-**5. A stay costs 100 a night. Who pays your 8%?**
-- a) The host (Recommended). The guest pays 100 and the host receives 92. The price in search is the price paid, which is a simple contrast with sites that add a guest fee.
-- b) The guest. The guest pays 108 and the host receives 100. This may attract hosts more easily, but the fee has to be included or clearly shown wherever a price appears.
-- c) Split between them, such as 4% each. Both sides see a fee, and both amounts need explaining and calculating.
+**5. A dog scratches a door and the host wants 300 euros. What does your site do?**
+- **A. It handles a claim (Recommended).** The host sends photos within a set time, the guest can reply, and you decide. The site then charges the guest's saved card up to a limit they agreed to when booking. This adds a claims process and an admin screen. The later charge can fail, so some claims may go unpaid.
+- **B. It takes a refundable deposit.** The guest pays it with the booking and gets it back after the stay unless the host makes a claim. This needs the same claims process plus deposit handling. The money is more certain, but guests pay more up front.
+- **C. It stays out of it.** Host and guest settle it themselves, so there is no claims process to build. Some hosts may hesitate to accept large dogs.
 
-In all three, the payment provider's own charges would come out of your 8% unless you tell me otherwise, so you would keep less than 8%.
+You can answer briefly, for example "3A, 4A full refund up to 7 days before, 5C". "You decide" and "enough" still work. That makes 5 questions of at most 10.
 
-**6. Someone is travelling with two Great Danes. What should search show them?**
-- a) Only places that accept those dogs (Recommended). Guests enter how many dogs they have and each one's size. Hosts set the number and sizes they take, and anything that doesn't fit is hidden.
-- b) Every dog-friendly place, with its dog rules clearly shown. This is simpler to build and shows more results, but guests must check the rules and may still be declined.
-- c) Only places that take any size and at least two dogs, because that is the site's entry rule. Search is simpler and the promise is stronger, but fewer hosts will qualify.
-
-As before, short answers are fine, such as "4a Ireland, 5a, 6a".
+The legal and tax points, such as handling other people's money, tourist tax and host registration in France, will go in the spec as open questions for a professional. I will not guess at them.
 
 ---
 
 **User:**
 
-4a, France, in French and English. 5a. 6a.
+Yes, 8% of every booking, out of the host's side. 3A. 4A, full refund up to 14 days before arrival, 50% after that. 5A, but don't charge anyone automatically, the guest has to agree to pay. It's only me running it.
 
 ---
 
 **Skill:**
 
-Noted: listings in France, the site in French and English, prices in euros, 8% taken from the host's side, and search that only shows places accepting the guest's dogs.
+All clear. This is how I read your answers:
 
-This should be the last main round. After it I'll write the spec and have it checked, which may raise a few small follow-ups.
+- **Your 8%:** it comes out of the host's payout. A guest who books a 500 euro stay pays 500 euros, and the host receives 460.
+- **Cancellation:** the guest gets everything back up to 14 days before arrival, and 50% after that.
+- **Damage claims:** no card is kept for this. The host sends photos and an amount, and the guest agrees or refuses. If they agree, they pay through the site. If they refuse, nothing is charged, the claim closes, and both sides keep the record (my guess).
+- **You run it alone:** the site handles requests, refunds and payouts by itself, and you only step in when something goes wrong.
 
-**Questions (9 of at most 10 after this round)**
+I have two more questions. Both affect how places and dates are stored, which is hard to change later.
 
-**7. A guest's two dogs chew through a sofa. The host says it will cost €600. What does the site do?**
-- a) It handles the claim, but holds no deposit (Recommended). The host sends photos and an amount within a set time, the guest replies, and the guest can pay an agreed amount through the site. If they disagree, your team can see the evidence and help, but the site doesn't force a payment.
-- b) It takes a deposit. The host sets an amount, which is secured before the stay and released afterwards unless there is a claim. Hosts get stronger protection, but guests face a higher upfront cost, and your team must decide disputes over the money.
-- c) It stays out of it. Host and guest sort it out themselves, and the site only gives them a way to message each other. This is the smallest build, but may put off hosts who are nervous about big dogs.
+**6. What will hosts rent out on your site at the start?**
+- **A. One place at a time (Recommended),** such as a house, a flat, a cabin or a private room. Each listing has its own calendar and can be booked by one party at a time. A host can still have several listings. This is the simplest version.
+- **B. Also groups of identical places,** such as a campsite with 20 pitches or a hotel with 10 similar rooms. One listing then holds a number of units, and the site counts how many are free each night. This affects search, booking and the host's calendar.
 
-**8. A guest has paid €500 and cancels 10 days before arrival. Who decides what they get back?**
-- a) One rule for the whole site (Recommended). For example, a full refund up to 7 days before arrival and 50% after that. It's the simplest to build and explain. Tell me if you want different numbers.
-- b) The host picks from three policies: flexible, moderate or strict. Hosts get more control, but each listing needs its policy shown, and refunds are calculated differently for each one.
+**7. Where do your first hosts take bookings today?**
+- **A. On Airbnb, Booking.com or similar, and they will stay there.** The site must exchange calendars with those services, so that a date booked in one place is blocked in the others. These exchanges run with a delay, so a small risk of double bookings remains, and the spec must say what happens then.
+- **B. By phone, email or their own website.** Hosts block dates by hand in your calendar, and nothing is connected to other services.
+- **C. You don't know yet, or have no hosts lined up.** I would specify the manual calendar first and list calendar exchange as the first thing to add. The risk is that hosts who also use Airbnb must update two calendars.
 
-In both cases, if the host cancels, the guest gets everything back.
-
-**9. A new host finishes their listing. When can guests see it?**
-- a) After someone on your team approves it (Recommended). You check the photos, address and dog rules first. This needs a review screen and some of your time for every listing, but helps prevent fake listings while the site is new.
-- b) Immediately. Guests can report a problem and your team can take the listing down. Hosts get started faster, but a fake or misleading listing could take a booking before anyone notices.
-
-Short answers are fine, such as "7a, 8a, 9a".
+You can answer briefly, for example "6A, 7A". That makes 7 questions of at most 10. Unless your answers raise something new, I will write the spec next.
 
 ---
 
 **User:**
 
-7a, 8a with 14 days instead of 7, 9a. For now "the team" is just me.
+6A. 7C, no hosts lined up yet.
 
 ---
 
 **Skill:**
 
-I've drafted the spec and had it checked by a separate read-only agent that had seen none of our conversation. I've fixed the gaps I could settle from your answers or with a sensible default. One is about your money, so I need your decision before I finalise the spec.
+The spec is ready for you to review:
 
-**Last question**
-
-**10. A guest books a week. The host is paid 24 hours after check-in. On day 3 the heating fails and the guest has to leave. Who pays for a refund?**
-
-The site can hold back the host's money only if the guest reports the problem before the host is paid.
-
-- a) The host, out of future earnings (Recommended). You decide the refund amount and the guest is paid straight away. The site then recovers the host's share from their next payouts. This means tracking what each host owes, and you bear the loss if they never host again.
-- b) The host, because they're paid later. The host is paid 24 hours after checkout instead, so refunds during the stay come from money not yet sent. This is simpler and safer for you, but hosts wait longer, which may put some off, especially for long stays.
-- c) Nobody, through the site. Once the host is paid, you can help the two sides talk, but any refund is between them. This is the smallest build, but gives guests the least protection. Whether you're allowed to do this would go on the list for your lawyer.
-
-You can just reply "10a", "10b" or "10c". I'll then finish the spec and show you where it is, a short summary, what the check changed, and the assumptions most worth checking before you approve it.
-
----
-
-**User:**
-
-10b. Safer for me, I'll explain it to hosts.
-
----
-
-**Skill:**
-
-The spec is finished, with your 10b answer included. It's a draft until you approve it, and nothing has been built.
-
-**Spec:** `specs/dog-stays.md`
-
-It runs to about 2,250 words, longer than I aimed for, mostly because of the payment, refund and claim rules.
+`specs/dog-friendly-stays.md`
 
 **Summary**
-- A booking website for France, in French and English, for people travelling with dogs, especially big dogs or several.
-- Search shows only places that accept the guest's number and sizes of dogs. You approve every new listing.
-- The host accepts, then the guest pays. You keep 8% from the host's side, and the host is paid 24 hours after checkout.
-- Guests get a full refund up to 14 days before arrival and 50% after that. If the host cancels, they get everything back.
-- Damage claims go through the site, with no deposit and no forced payment. You run everything from admin pages.
+- It describes a website in French and English for places to stay in France that welcome dogs, especially large dogs or several.
+- The host has 24 hours to accept a request, and the guest is charged only then. The host is paid shortly after arrival, minus your 8%.
+- Guests get a full refund up to 14 days before arrival and 50% after that. Damage is paid only if the guest agrees.
+- You run it alone, with an admin area for problems. Calendars are kept by hand, and calendar exchange with Airbnb is the first thing to add later.
+- Reviews, on-site chat, and cleaning, dog or seasonal prices are left out. All except dog prices are common on booking sites, so tell me if you want any of them from the start.
+
+**Three assumptions to check**
+1. **Payment costs come out of your 8% (A13).** You also pay them on refunds and damage claims, so you keep less than 8%. If that is wrong, the fee must rise or the costs must be passed on to hosts or guests.
+2. **There is no automatic refund from the arrival day on (A8).** This covers no-shows and guests who leave early, though you can still refund them by hand until the host is paid. You said "50% after that", but not whether it continues after arrival. If it does, the refund and payout rules change.
+3. **Each listing has one nightly price (A6).** Hosts cannot charge extra for dogs, cleaning or high season. If they should, listings, search and totals all change.
 
 **How it was checked**
 
-A separate read-only agent (Claude Code's Explore type) read an earlier draft without seeing our conversation. I haven't had it recheck the later changes, including 10b. Its findings led to these changes:
-- **Refunds after payout:** this became question 10. Hosts are now paid after checkout, and the site gives no refunds once they've been paid.
-- **Cancellations:** hosts can cancel only before check-in. After a late guest cancellation, the host's share is sent on the original payout date.
-- **Damage claims:** a disputed claim can be settled at a lower amount, and you're alerted if a guest agrees but doesn't pay.
-- **Listings:** more changes now need your approval, and later edits don't affect paid bookings. A listing with a paid booking ahead can't be deleted.
-- **Launch:** the draft disagreed with itself on what must be answered first. It now says all five open questions.
+An Explore agent, which can read files but not change them, reviewed the spec without seeing our conversation. These changes came from its review:
+- If you cancel a booking before the host is paid, the guest gets everything back.
+- Hosts can no longer cancel from the arrival day on.
+- Blocking a host now pauses their payouts.
+- After any partial refund, your 8% applies only to what the guest still pays.
+- Guests can book up to 12 months ahead.
+- Payment work now waits until you know how long guests' money may be held.
+- I corrected some wording that did not match, such as which questions must be answered before launch.
 
-**Assumptions most worth checking**
-1. **You keep less than 8%.** The payment provider's charges come out of your share, and I assumed Stripe Connect. If you need a full 8%, the fee or who pays those charges must change.
-2. **The 8% applies to the whole price.** That includes any cleaning or dog fees, and the half kept after a late cancellation. If not, the fee and refund calculations change.
-3. **Hosts who also list on Airbnb block those dates by hand.** If that risks too many double bookings, calendar sync needs to join the first version.
+**What open questions block**
+- **Step 4 (booking requests and payments):** ask a payment provider and a lawyer whether, and for how long, the site may hold guests' money before a stay (Q1). Steps 1 to 3 can start without this.
+- **Step 9 (launch):** the questions on taxes, data, listing rules and terms need an accountant, a privacy adviser and a lawyer (Q2 to Q5). You choose the name and web address (Q6).
 
-**Before launch**
+You have no hosts lined up yet, and the site is of little use without them. Talking to some while steps 1 to 3 are being built would also test the price and dog rules.
 
-Five open questions need a lawyer, accountant, insurer or the payment provider. They cover holding guests' money, taxes, privacy, letting rules, and dog breed rules and insurance. They block **step 9**, public launch and real payments. Steps 1 to 8 can be built in test mode.
-
-Ask the first one early: **how long may you hold guests' money?** Someone may pay months before their stay, and hosts are paid only after checkout. A limit there could change when guests pay.
-
-**Do you approve the spec, or would you like changes?** Once you approve, I'll mark it as approved and give you one line to start the build in a new session.
+Do you approve the spec, or would you like changes? Once you approve, I will mark it as approved and give you the line that starts the build in a new session.

@@ -1,5 +1,3 @@
-# Test 7: transcript
-
 **User:**
 
 /spec-interviewer a booking page for my dog grooming business
@@ -10,74 +8,74 @@
 
 Here is how I understand your idea. Please correct anything that's wrong.
 
-You want a web page where dog owners can book a grooming appointment themselves, mostly from their phone (my guess). It should save you the calls and messages it takes to arrange a time (my guess). It works if customers can book without contacting you and you never end up double-booked (my guess).
+You want a web page where dog owners can book a grooming appointment with your business. It should save you arranging times by phone and message (my guess). It works if an owner can book from their phone without contacting you, and you never end up with two dogs in the same slot (my guess).
 
-I have three questions to start. You can reply with something like "1a, 2b, 3a", or answer in your own words.
+I have three questions to start with. You can reply with something like "1B, 2A, 3C", or answer in your own words.
 
-**1. When a customer picks a time, is it booked straight away?**
-- a) **Yes, booked instantly (Recommended).** The page shows only times that are really free, so it has to know your working hours, how long each groom takes and what is already booked.
-- b) **No, they send a request and you accept or decline it.** You keep full control, for example over difficult dogs or matted coats. The page is simpler to build, but you have to answer every request, and customers wait for your reply.
-- c) **A mix.** Regular customers book instantly, and new dogs need your approval. This is the most work to build, because the page has to recognise returning customers.
+**1. Where do you keep track of appointments today?**
+- **A. On paper, in messages or in my head.** The page would come with its own appointment diary. You would also enter phone bookings there, so that it knows which times are taken.
+- **B. In a calendar app such as Google, Apple or Outlook.** The page would read your calendar to find free times and add new bookings to it. You would keep using the calendar as you do now.
+- **C. In booking or salon software (please tell me which).** I would first check whether it already offers online booking. If it does, you may only need a page that shows your services and leads into it, which is a much smaller job.
 
-**2. Where do you groom the dogs?**
-- a) **At your salon or home.** Customers come to you, so the page only needs to handle time slots.
-- b) **At the customer's home, or in a van.** The page also needs their address, a check that they are in your area, and travel time between appointments.
-- c) **Both.** Customers choose one when they book, and each has its own rules.
+**2. Who does the grooming, and where?**
+- **A. One groomer at a fixed place.** There would be one list of free times, and each booking would block that time for everyone else.
+- **B. Several groomers at a fixed place.** Each groomer would have their own hours and bookings, so two or more dogs could be booked at the same time.
+- **C. I travel to the customer.** The page would also ask for the address, check that it is in the area you cover, and leave travel time between appointments.
 
-**3. Where do you keep track of appointments today?**
-- a) **On paper or in your head.** The new system would become your one appointment book, so you would also need a screen to add phone bookings and block days off.
-- b) **In a digital calendar, such as Google, Apple or Outlook.** The page could read your busy times from it and add new bookings to it. Please tell me which one.
-- c) **In a booking or salon program.** We would first need to see whether the page should connect to it or replace it. Please tell me which one.
+**3. Do you already have a website?**
+- **A. No.** The page would stand on its own, so it would also need to show your services, prices, location and contact details.
+- **B. Yes, and the booking page should be part of it.** It would match your site's look and cover only booking. Please tell me the address and what the site is made with, if you know (for example Wix, Squarespace or WordPress), because that limits what can be added.
+- **C. I only have a social media or Google business page.** The page would stand on its own as in A, but be designed mainly for people who tap a link there on their phone.
+
+After this I'll have a few more questions, for example about whether bookings are confirmed automatically. If you're unsure about one, say "you decide". Say "enough" whenever you want me to stop asking and write the spec.
 
 ---
 
 **User:**
 
-1b, I need to see what kind of dog it is first. 2a. 3a, a paper diary. Enough, just write it.
+1A, a paper diary. 2A, just me. 3A. Enough, just write it.
 
 ---
 
 **Skill:**
 
-The spec is written. It's a draft for you to read, and nothing has been built:
-
-`specs/dog-grooming-booking.md`
+The spec is written: `specs/dog-grooming-booking.md`. It is a draft until you approve it, and nothing has been built.
 
 **Summary**
-- Customers pick a service, describe their dog, can add a photo, and choose a free time at your salon.
-- Nothing is booked until you accept. You can change the time or length first, or decline with a message.
-- A private appointment book replaces your paper diary. You add phone bookings and block days off there.
-- Customers get your answer by email. You get an email for each new request, and one reminder if you haven't answered.
-- You can change services, prices and working hours yourself.
+- A public page shows your services, prices, hours and location. Customers book there without an account.
+- A private online diary replaces your paper one. You add phone bookings there too, and block time off.
+- Customers are only offered times that are free, so two of them can't book the same slot.
+- You and the customer both get an email about each online booking, and customers can cancel through a link in theirs.
+- You can change services, prices and hours yourself, without a developer.
 
-**Three assumptions worth checking**
-1. **The photo is optional.** Breed, size, coat condition and behaviour are required. If you need to see every dog before deciding, the photo should be required too.
-2. **A waiting request holds its time.** Nobody else can ask for that time until you answer. If this is wrong, several people could ask for the same time and you would choose between them.
-3. **Messages go by email, and customers phone you to change or cancel.** Text messages would add a paid service, and cancelling online would add another screen.
+**Three assumptions to check**
+1. **Durations include cleaning up and handing over the dog**, so one appointment can start as soon as another ends. If that's wrong, a gap between appointments is added.
+2. **Each booking is for one dog.** If that's wrong, the form takes several dogs and adds up their times.
+3. **Customers can book from 24 hours to 8 weeks ahead**, with start times every 30 minutes. If that's wrong, only those numbers change.
 
-**Questions still open**
+**Questions left open because you said "enough"**
 
-You asked me to stop asking, so these are listed in the spec with what happens until you answer. The first two are best answered before building starts, because they are costly to change later:
-- **How many dogs can be groomed at the same time, and by how many people?** Until you say, it's one dog at a time. This affects step 2.
-- **Do price and time depend on the dog's size or coat?** Until you say, each service has one usual length and a "from" price. This affects step 1.
+The first two don't stop the build, but they are costly to change later, so it's best to answer them before it starts:
+- **Are bookings confirmed at once, or do you approve them first?** Until you decide, they are confirmed at once.
+- **Do price and time depend only on the dog's size, or also on breed or coat?** Until you decide, there are three sizes.
 
-The page can be built and tested without the other answers. **Going live (step 8) is blocked** until these are settled too:
-- your real services, prices, hours, salon details and country
-- whose name the hosting, email and web address accounts are in
-- the privacy rules, from a privacy adviser
-- whether you need proof of vaccination or a signature, from your insurer or vet
+Two smaller ones can wait. Until you decide, customers pay in person and can cancel online up to 24 hours before.
 
-Deposits and matching an existing website or logo are also listed, but they don't block going live.
+These must be settled before step 5, when the site goes live:
+- **Your real details:** business name, services, prices, durations, size limits, hours, contact details, currency and time zone, and whether your exact address should be public.
+- **Hosting, email service and web address:** the builder proposes these with monthly costs, and you approve them.
+- **Privacy notice, and how long customer details are kept:** ask a privacy adviser or your data protection authority.
+- **Vaccination, health and behaviour rules, and liability terms:** ask your insurer, a vet and a legal adviser.
 
-**How the spec was checked**
+**How it was checked**
 
-A separate read-only agent (type: Explore) read only the spec, with none of our conversation. As a result, I changed these points:
-- The reminder now comes sooner for short-notice requests.
-- If you accept a different time than the customer chose, the email clearly shows the old and new times.
-- Overlapping appointments are always refused. Going outside your hours, into blocked time or over a waiting request only gives you a warning.
-- Customers can say a dog is both nervous and may bite.
-- You can add and remove services, not only edit them.
-- Backups include photos and are kept separately. The spec now says exactly what deleting a customer's details removes.
-- The questions about size-based pricing and account ownership were added.
+A separate read-only agent (type: Explore), which saw only the spec and not our conversation, looked for contradictions and gaps. As a result, the spec now:
+- keeps your public location separate from your exact address, in case you work from home
+- says exactly what happens when you delete a customer's details, including in backups
+- lets you describe what small, medium and large mean
+- lets you edit the business name, currency, time zone, house rules and privacy notice
+- allows back-to-back appointments
+- tells customers the truth if their connection drops while booking
+- lists hosting and its cost as an open question, and says which open questions could mean extra building
 
 Do you approve the spec, or would you like changes? You can also answer any of the open questions now, and I'll update it.

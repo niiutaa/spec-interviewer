@@ -17,6 +17,8 @@ The default limit is 10 questions. It stops as soon as no question is worth aski
 
 During the interview you can say "you decide" to accept the recommended option, or "enough" to stop and get the spec.
 
+Current version: 1.1.0.
+
 ## What you get
 - Questions with 2 to 4 options, each saying what would be built differently
 - A spec with testable requirements and a build order
@@ -41,7 +43,7 @@ In apps without separate agents, the skill checks the spec itself and tells you 
 
 ## Tests
 
-[tests/](tests/) holds seven interviews with the user played by the developer's AI assistant, each with its transcript and spec. See [tests/README.md](tests/README.md) for the results and what was not tested.
+[tests/](tests/) holds ten interviews with the user played by the developer's AI assistant, each with its transcript and spec. See [tests/README.md](tests/README.md) for the results, what changed in each version, and what was not tested.
 
 ## License
 

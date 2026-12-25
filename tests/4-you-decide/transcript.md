@@ -1,5 +1,3 @@
-# Test 4: transcript
-
 **User:**
 
 /spec-interviewer something to keep track of the books I lend to people
@@ -8,61 +6,52 @@
 
 **Skill:**
 
-Here is how I understand your idea. Correct anything that's wrong.
+Here is how I understand the idea. Please correct anything that's wrong.
 
-You want a simple tool, just for you (my guess), that records which book you lent, to whom and when. It solves the problem of losing track of books once they leave your shelf (my guess). It works if you can see at any moment who has which book, and mark a book as returned when it comes back (my guess).
+You lend books to people you know and want one place that shows which book is with whom and since when. It's for you alone; the people who borrow don't use it (my guess). It works if you can see at a glance what is out and who has it, and you get more of your books back (my guess).
 
-Two questions before I write the spec:
+One thing to check first: a shared note or a spreadsheet with the columns book, person, date lent and date returned may be enough. Some home-library apps also record loans. If you'd rather have your own, just answer the questions below.
 
-**1. When lending goes wrong today, what usually happens?**
-This is about what really happens, so I have no recommendation.
-- a) **I forget who has a book.** I'd specify a list of what is out and who has it, with no dates to chase and no reminders.
-- b) **I know who has it, but it never comes back because I forget to ask.** I'd add a "remind me on" date to each loan, and the tool would send you a notification that day.
-- c) **I remember, but asking feels awkward.** I'd add a ready-written, friendly message for each loan that you can send to the borrower yourself.
+**1. Where would you use it?**
+- **a) On my phone (Recommended).** You can record a loan as you hand the book over. The list is kept only on that phone with no account, so the build needs a way to save a backup copy in case you lose the phone.
+- **b) On my computer.** It is laid out for a large screen and the list is kept only on that computer. You would add loans later, when you're back at your desk.
+- **c) On both, with the same list.** This needs a sign-in and online storage, so it is more to build and to keep running.
 
-If more than one applies, tell me which matters most.
+**2. Think of the last time a loan went wrong. What happened?** If more than one fits, name the one that matters most.
+- **a) I couldn't remember who had the book.** The build is a list of loans: book, person, date lent, and a way to mark it returned.
+- **b) I knew who had it, but never got round to asking for it back.** The build is the same list, plus a date to ask by and a reminder sent to you. Reminders add noticeably more work.
+- **c) I wasn't sure whether I had lent it, lost it or never owned it.** The build is a catalogue of all your books, each marked as at home or lent. You would have to enter your whole collection first.
 
-**2. Where do you want to use it?**
-- a) **On my phone only (Recommended).** You can record a loan while handing over the book. There is no account and the list stays on the phone, so losing the phone means losing the list unless you have a backup.
-- b) **On my phone and my computer, with the same list on both.** This needs a sign-in and online storage, so it is a larger build with something to keep running.
-- c) **On my computer only.** There is no account and the list stays on that computer. The layout is made for a large screen, and you'd record loans after the fact.
-
-You can reply with something like "1b, 2a", answer in your own words, or say "you decide".
+You can reply with something like "1a, 2b", or in your own words. "You decide" is fine too.
 
 ---
 
 **User:**
 
-you decide, all of them
+I'd rather have my own. You decide, all of them.
 
 ---
 
 **Skill:**
 
-I chose the defaults for both questions and wrote the spec as a draft. Nothing has been built.
-
-**Spec:** `specs/book-loans.md`
+The spec for your own book-loan tracker is ready for you to read: `specs/book-loans.md`
 
 **Summary**
-- It's an app on your phone, just for you, whose first screen shows every book that is out: who has it and since when.
-- To record a loan, you enter the book and the person. The date is filled in for you.
-- Returned books move to a second list. You can undo a return, and correct or delete any loan.
-- It works without a connection, and your list never leaves the phone.
-- It has no reminders, accounts or book catalogue. These are listed as ideas for later.
+- It's a phone app just for you, showing which books are out, who has each one and since when. The longest-out book is at the top.
+- You can record a loan, mark a book returned, undo that, and correct or delete an entry. Returned loans stay viewable.
+- It works without a signal, needs no account to use, and keeps your loans only on your phone.
+- You can save a backup file and restore it. If you lose the phone, anything since your last backup is gone.
+- Reminders, a full catalogue of your books, and sharing are left out and listed as ideas.
 
-**Three assumptions most worth checking**
-1. **Your problem is forgetting who has a book, not getting books back (A1).** If getting them back is the problem, each loan needs a reminder date with notifications, or a ready-written message to the borrower.
-2. **One phone is enough, with no backup (A2, A3).** If you lose the phone, remove the app or clear the browser's data, the list is gone. A backup file would be a small addition. The same list on your computer would need a sign-in and online storage, which is a larger build.
-3. **It's a web app you add to your home screen, not an app-store app (A4, A6).** You would need to create a free hosting account before the first build step can be finished. An app-store version would need a developer account and a separate build for each type of phone.
+**Three assumptions worth checking**
 
-**How the spec was checked**
+You left both questions to me, so the first two are my choices.
+1. **One phone, used only by you.** If you also want it on a computer, it needs a sign-in and online storage, which is a bigger build.
+2. **The main problem is forgetting who has a book.** If you really forget to ask for books back, it needs reminders. If you lose track of what you own, it needs a catalogue.
+3. **It's a web app you add to your home screen, for iPhone or Android.** If you want it from an app store, that is a different build, with store accounts and possible fees.
 
-A separate read-only agent (type: Explore) read only the spec, with no knowledge of our conversation. I made these changes as a result:
-- **Losing the list:** the spec now names all the ways this can happen. Before, it promised more than a web app can guarantee.
-- **Installing first:** you can only add loans once the app is on your home screen. Otherwise, loans entered in an iPhone's browser could seem to vanish after installing. Installing is now the first build step.
-- **Web address:** the spec now says the app needs one fixed address, in an account you own. Changing it later would start an empty list.
-- **Return date:** you can now correct it, for example if you mark a book returned a few days late.
+**How it was checked**
 
-I made these changes after the check, and the agent has not reviewed them.
+A separate read-only agent (type: Explore) read only the spec, without seeing our conversation. It found no contradictions and one gap: the web address has to be settled before you record real loans, because changing it later would open an empty list. I changed step 4 of the build order so that you create the web host account and agree the final address first. Nothing blocks steps 1 to 3.
 
-Do you approve the spec, or would you like changes? Once you approve, I'll mark it approved and give you the line that starts the build in a new session.
+Do you approve the spec, or would you like changes? Once you approve, I'll mark it approved and give you one line to start the build in a new session.

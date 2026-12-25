@@ -1,166 +1,189 @@
-# Dog stays (working title)
+# Dog-friendly stays in France (working name)
 
 Status: Draft
-Date: 2026-12-22
+Date: 2026-12-25
 
 ## Summary
-A booking website for places to stay in France that suit people travelling with dogs, especially large dogs or more than one. Hosts list places with exact dog rules, and guests see only places that accept their dogs. Guests pay on the site and the business keeps 8% of each booking. One person, the owner, runs it.
+A booking website for places to stay in France, for people who travel with dogs, especially large dogs or more than one. Hosts say exactly which dogs they accept, guests describe their dogs when they ask to book, and the host decides. Guests pay on the site and the business keeps 8%, taken from the host's side. One person, the owner, runs it.
 
 ## Success
-- A guest with two giant dogs can book and pay without asking a host whether the dogs are allowed.
-- From the first real booking, the host receives 92% and the site keeps 8%, with no manual calculation.
-- The owner can run the site alone from its admin pages.
+- A guest with two large dogs can find a place, book it, pay and stay without any action by the owner.
+- For every booking, what the guest paid equals refunds + the host's payout + the site's 8%.
+- No place is ever booked twice on the site for the same night.
 
 ## Scope
 **First version**
-- A website for phones and computers covering F1 and F2 below, with owner admin pages
+- Website for phones and computers, in French and English
+- Host listings with dog rules and a calendar kept by hand
+- Search, booking requests, card payment, refunds and host payouts
+- Damage claims that the guest agrees to or refuses
+- Admin area for the owner
 
 **Out of scope**
-- Damage deposits, and forcing a guest to pay a claim
-- Split payments, changing a paid booking, discounts, automatic pricing
-- Countries other than France, currencies other than the euro
-- Reviews, mobile apps
-- Calendar sync with Airbnb and other sites (idea)
-- Automatic translation of listings and messages (idea)
+- Calendar exchange with Airbnb, Booking.com and similar: the first thing to add later
+- Listings with several identical units, such as campsites and hotels
+- Deposits, and charging a guest for damage without their agreement
+- Ideas: reviews, chat on the site, seasonal prices, cleaning or dog fees, automatic translation of listings, phone apps
 
 ## Main flows
 ### F1. A host lists a place
-1. The host signs up, describes the place, and sets dog rules, prices and dates.
-2. They complete the payment provider's identity and bank steps, and submit the listing.
-3. The owner approves it, or rejects it with a reason.
+1. The host signs up and creates a listing with photos, price and dog rules.
+2. The host completes the payment provider's identity and bank account check.
+3. The listing goes live, and the host blocks the dates that are not free.
 
 ### F2. A guest books
-1. The guest enters a place, dates, number of people, and each dog's size.
-2. They see matching listings with the total price, open one and send a request.
-3. The host accepts. The guest pays, and the booking is confirmed.
-4. Either side can cancel before check-in, and sees the exact refund first.
-5. The host is paid after checkout, and can claim for damage. The owner helps if they disagree.
+1. The guest searches by place, dates and dogs, and opens a listing.
+2. The guest describes their dogs and sends a request; the total is reserved on their card.
+3. The host accepts; the guest is charged and the dates are blocked.
+4. Both receive each other's contact details and the guest receives the address.
+5. After arrival, the host is paid.
+
+### F3. A guest cancels
+1. The guest opens the booking and sees the refund they would get.
+2. They confirm; the refund is sent and the dates become free.
+
+### F4. A host claims damage
+1. After departure, the host sends photos, a description and an amount.
+2. The guest agrees and pays, or refuses.
+3. The claim closes and both keep the record.
 
 ## Requirements
-### R1. Hosts describe a place and its dog rules
-- [ ] Given a new listing, when the host submits it, then it must have a title, description, photos, address, whole place or private room, maximum people, check-in and checkout times, nightly price, maximum number of dogs and largest dog size accepted.
-- [ ] Given the price section, when the host fills it in, then they can add an optional cleaning fee per stay and an optional fee per dog per stay (A1).
-- [ ] Given the calendar, when the host blocks dates, then those dates cannot be requested.
+### R1. Everything the site itself says is available in French and English
+- [ ] When a visitor switches language, every page, form and error appears in that language.
+- [ ] When the site sends an email, it uses the language that person chose.
+- [ ] When a host wrote a listing in one language only, it is shown as written, with a note naming that language (A1).
 
-### R2. Only approved listings are public
-- [ ] Given a submitted listing, when the owner has not approved it, then guests cannot find or open it.
-- [ ] Given a host who has not finished the payment provider's checks, when the owner tries to approve the listing, then the site refuses and says why.
-- [ ] Given an approved listing, when the host changes anything except prices, dates or descriptive text, then the change waits for approval and the approved version stays public (A2).
-- [ ] Given an approved listing, when the owner suspends it, then it leaves search and takes no new requests; paid bookings stay.
+### R2. A host can publish a place with exact dog rules
+- [ ] A listing cannot be published without a location in mainland France or Corsica (A2), a photo, a nightly price, a maximum number of people, a maximum number of dogs, and either a maximum weight per dog or "any size".
+- [ ] A listing is not visible to guests until the payment provider has approved the host's identity and bank account (A3).
+- [ ] When a visitor opens a listing, they see the town but not the exact address.
 
-### R3. Search shows only places that accept the guest's dogs
-Sizes: small up to 10 kg, medium up to 25 kg, large up to 45 kg, giant over 45 kg (A3).
-- [ ] Given two giant dogs, when the guest searches, then every result accepts at least two dogs and giant dogs.
-- [ ] Given chosen dates, when results appear, then each is free on every night, has room for the number of people, and shows the total including cleaning and dog fees.
-- [ ] Given a listing opened by direct link, when the guest's dogs do not fit its rules, then they cannot send a request.
+### R3. A guest can find places that take their dogs
+- [ ] When a guest searches with a place, dates, number of people, number of dogs and the weight of the heaviest dog, only listings that are free on every night and accept all of these appear.
+- [ ] When a guest searches for a town, places within 30 km (A4) appear, nearest first.
 
-### R4. The host accepts, then the guest pays
-- [ ] Given a request, when the host does not answer within 48 hours, or before the arrival day begins, then it expires and the guest is told (A4).
-- [ ] Given an accepted request, when 24 hours pass without payment, or the arrival day begins, then it expires and the dates reopen (A4).
-- [ ] Given two requests for overlapping dates, when the host accepts one, then those dates are held and the other is declined.
-- [ ] Given a successful payment, when the booking is confirmed, then the guest sees the exact address, which was hidden until then.
+### R4. A night can be booked only once
+- [ ] When a host blocks dates, those dates can no longer be requested.
+- [ ] When two overlapping requests are accepted at the same moment, only one becomes a booking.
+- [ ] When a host accepts a request, other waiting requests for any of the same nights are declined and their guests are told.
 
-### R5. The site keeps 8% from the host's side
-- [ ] Given 5 nights at €100, a €40 cleaning fee and two dogs at €10 each, when the guest books, then they pay €560, the site keeps €44.80 and the host receives €515.20 (A1). No site fee is added for the guest, and the host sees their share before accepting.
+### R5. A booking exists only once the host accepts
+- [ ] When a guest sends a request, they must give each dog's breed or type and weight, and can add a message; the total is reserved on their card, not charged.
+- [ ] When the host accepts within 24 hours, the guest is charged, the dates are blocked, and both receive each other's email and phone number.
+- [ ] When the host declines, the guest withdraws, or 24 hours pass or the arrival day begins, the reservation on the card is released and the guest is told.
+- [ ] When 12 hours (A5) have passed without an answer, the host gets a reminder.
 
-### R6. Hosts are paid after checkout
-- [ ] Given a paid booking, when 24 hours have passed since checkout time, then the host's share is sent.
-- [ ] Given a problem the guest reports between check-in and that moment, when it is open, then the payout waits until the owner releases it or refunds part or all of the booking (A5).
-- [ ] Given a host who has been paid, when the owner opens the booking, then the site offers no refund (A5).
+### R6. The guest sees one price and the host pays the 8%
+- [ ] When a guest views dates, they see the full total: nights multiplied by the nightly price (A6), for stays up to 12 months ahead (A16), with nothing added later.
+- [ ] When a booking costs 500 euros, the guest pays 500, the host receives 460 and the site keeps 40.
+- [ ] Before accepting, the host sees the amount they will receive.
+- [ ] When a host changes the price, existing requests and bookings keep the old one.
 
-### R7. Cancellations follow one rule
-Days are calendar days in French time. A booking keeps the prices and check-in and checkout times it was paid with, even if the listing changes.
-- [ ] Given a guest who cancels 14 or more days before the arrival date, when they confirm, then they get 100% back.
-- [ ] Given a guest who cancels later but before check-in time, when they confirm, then they get 50% back; the other 50% is split 92% to the host and 8% to the site (A6).
-- [ ] Given check-in time has passed, when the guest leaves early or never arrives, then there is no automatic refund (A6).
-- [ ] Given a host who cancels before check-in time, when they confirm, then the guest gets 100% back. After that, only the owner can cancel.
-- [ ] Given a late guest cancellation, when the host is owed their share, then it is sent on the original payout date.
+### R7. One cancellation rule applies to every booking
+- [ ] When a guest cancels 14 or more days before the arrival date, they get 100% back.
+- [ ] When a guest cancels later than that but before the arrival day, they get 50% back. The host receives the other 50% minus 8% (A7).
+- [ ] From the arrival day on, the site gives no automatic refund (A8).
+- [ ] When the host cancels before the arrival day, or the owner cancels at any time before the payout, the guest gets 100% back and the site keeps nothing (A9). From the arrival day on, a host cannot cancel and must contact the owner.
+- [ ] The rule, with its actual dates, is shown before the guest sends the request.
 
-### R8. Hosts can claim for damage
-- [ ] Given a finished stay, when the host claims within 72 hours of checkout, then the guest is asked to agree or disagree within 7 days (A7).
-- [ ] Given a guest who agrees, when they pay, then the full amount goes to the host, with no 8% (A7). If they have not paid within 7 days of agreeing, the owner is alerted.
-- [ ] Given a guest who disagrees or does not answer, when that happens, then the owner sees the photos, messages and both accounts, and can write to both and close the claim. Nothing is charged unless the host lowers the amount and the guest agrees to it.
+### R8. The host is paid after the guest arrives
+- [ ] At the start of the second day after arrival (A10), the payout is sent if no problem was reported.
+- [ ] When the guest reports a problem before then, the payout is paused and the owner is emailed.
+- [ ] When a payout fails, the host is asked to correct their bank details and the owner sees it in the admin area.
 
-### R9. Guests and hosts can message each other
-- [ ] Given a request or booking, when either side writes, then the other sees it on the site and gets an email.
+### R9. A damage claim is paid only if the guest agrees
+- [ ] Within 48 hours after the departure day (A11), the host can send one claim per booking with at least one photo and an amount; later than that, they cannot.
+- [ ] When the guest agrees, they pay by card on the site and the host receives the full amount.
+- [ ] When the guest refuses, or does not answer within 7 days (A11), nothing is charged and the claim closes (A12).
+- [ ] Both can still open the closed claim, with its photos and replies.
 
-### R10. The owner runs the site alone
-- [ ] Given the admin pages, when the owner signs in, then one list shows listings to approve, reported problems, disputed or unpaid claims, and failed payments or payouts.
-- [ ] Given a booking whose host has not been paid, when the owner cancels or refunds it, then they choose the amount, and the rest is split 92% to the host and 8% to the site.
-
-### R11. The site works in French and English
-- [ ] Given either language, when a visitor uses any page or receives any email, then all of the site's own text is in that language.
-- [ ] Given text written by a host or guest, when it is shown, then it appears as written (A8).
+### R10. The owner can step in alone
+- [ ] The owner can see all hosts, listings, bookings, payouts and claims.
+- [ ] The owner can hide a listing or block an account; accepted bookings stay valid unless the owner cancels them, but a blocked host's payouts are paused.
+- [ ] Until the host has been paid, the owner can refund any part of a booking, and can release a paused payout. After a partial refund, the 8% applies to what remains (A7).
+- [ ] No one else can open the admin area.
 
 ## Data and integrations
 | Data | Contents | Kept where | Kept for how long |
 |---|---|---|---|
 | Accounts | Name, email, phone, language | Site database | Q3 |
-| Listings | Details, photos, address, dog rules, calendar | Site database and file storage | Q3 |
-| Bookings and claims | Dates, dogs, amounts, messages, evidence | Site database and file storage | Q3 |
-| Cards, bank and identity details | Never stored by the site | Payment provider | Provider's rules |
+| Listings | Address, photos, text, price, dog rules, calendar | Site database | Q3 |
+| Bookings | Dates, people, dogs, message, amounts | Site database | Q3 |
+| Claims | Photos, amount, replies | Site database | Q3 |
+| Cards, identity papers, bank accounts | Never stored by the site | Payment provider | Provider's rules |
 
 External services:
-- **Payment provider** with marketplace payouts, Stripe Connect (A9). If unavailable, nothing is confirmed and the guest is asked to try again.
-- **Email.** If sending fails, the booking still stands and the email is retried.
-- **Maps and address search.** If unavailable, search by town name still works.
+- **Payment provider** for marketplaces (A13): card payments, refunds, host checks and payouts. If it is unavailable, requests and acceptances fail with a clear message and nothing is booked.
+- **Email service:** if an email fails, the booking still stands and the information is on the site.
+- **Address lookup:** turns a town or address into a map position. If it is unavailable, search says so.
 
 ## Edge cases and failures
 | Situation | Expected behaviour |
 |---|---|
-| Payment arrives after the hold expired | Confirm if the dates are still free and the arrival day has not begun; otherwise refund in full |
-| A refund or payout fails | It appears in the owner's list and is not marked as done |
-| Someone closes an account, or a host deletes a listing, with a paid booking ahead | Refused until the booking is finished or cancelled |
+| The card charge fails when the host accepts | No booking; dates stay free; both are told |
+| The guest sends the same request twice | One request and one card reservation |
+| The host hides a listing with accepted bookings | The bookings stay valid |
+| The guest arrives with more or larger dogs than described | The host contacts the owner, who decides |
+| A guest disputes a payment with their bank | The owner is emailed and handles it with the payment provider |
 
 ## Constraints
-- No public launch and no real payments until Q1 to Q5 are answered. Until then the site is private and uses the provider's test mode.
+- One person runs the site, so hosting, database and backups must be managed services (A14).
+- Search results appear within 2 seconds on a 4G phone with 1,000 listings (A15).
+- All prices are in euros, and all dates and deadlines use French time.
+- Real payments and real users wait until Q1 to Q6 are answered.
 
 ## Decisions
 | # | Decision | Why |
 |---|---|---|
 | D1 | As requested: a competitor to Airbnb | |
-| D2 | A real business | |
-| D3 | For people travelling with dogs, especially big ones or more than one | |
-| D4 | Guests pay on the site once the host accepts; the site keeps 8% from the first booking | "Otherwise it isn't a business" |
-| D5 | The 8% comes from the host's side | |
-| D6 | France only, in French and English | |
-| D7 | Search hides places that do not accept the guest's dogs | |
-| D8 | Damage claims go through the site, with no deposit and no forced payment | |
-| D9 | One cancellation rule: full refund up to 14 days before arrival, 50% after that; full refund if the host cancels | |
-| D10 | Every new listing is approved before it is public | |
-| D11 | The team is one person for now | |
-| D12 | Hosts are paid 24 hours after checkout, so refunds during a stay come from money not yet sent | Safer for the owner, who will explain it to hosts |
+| D2 | A real business with payment on the site, not a demand test or demo | |
+| D3 | 8% of every booking, from the first one, out of the host's side | |
+| D4 | For people travelling with dogs, especially large dogs or several | |
+| D5 | France, in French and English | |
+| D6 | The host accepts or declines within 24 hours; the guest is charged only then | |
+| D7 | Full refund up to 14 days before arrival, 50% after that, for every booking | |
+| D8 | Damage claims go through the site, and the guest must agree to pay | No automatic charges |
+| D9 | One bookable place per listing | |
+| D10 | Calendars kept by hand; calendar exchange comes first afterwards | No hosts lined up yet |
+| D11 | The owner runs the site alone | |
 
 ## Assumptions
 | # | Assumption | Why this default | If it is wrong |
 |---|---|---|---|
-| A1 | Hosts may charge cleaning and dog fees; the 8% applies to the whole total | Large dogs mean more cleaning; avoids moving price into fees | Fee fields and the 8% calculation change |
-| A2 | Only changes to prices, dates and descriptive text skip approval | Keeps approval meaningful without daily work | The owner reviews more or fewer changes |
-| A3 | Four dog sizes, by weight | Guests know their dog's weight | Listing form and search change |
-| A4 | 48 hours to answer, 24 hours to pay | Dates are not blocked for long | Two settings change |
-| A5 | Guests can report a problem until the host is paid; after that the site gives no refund | The money has left the site | The site recovers money from hosts, or the business pays |
-| A6 | The 8% also applies to money kept after a late cancellation; no automatic refund after check-in | Same rule for all money the host earns | Refund calculation changes |
-| A7 | 72 hours to claim, 7 days to answer, no 8% on damage; the business covers the payment provider's charge on it | Evidence is fresh; damage is not income | Two settings and the claim payment change |
-| A8 | Hosts' and guests' text is not translated | Smaller first version | A translation service is added |
-| A9 | Stripe Connect; its charges come out of the 8%, so the business keeps less than 8% | It handles host identity checks and payouts | Different payment build, or a different fee |
-| A10 | Hosts who also list elsewhere block those dates by hand | They still accept each request, so can check first | Calendar sync joins the first version |
+| A1 | Hosts write in French, English or both; nothing is translated for them | Avoids wrong translations of house rules | Add a translation service |
+| A2 | "France" means the mainland and Corsica | Overseas areas can have different tax rules | Allow more locations; check taxes |
+| A3 | Listings go live after the provider's check, without the owner's approval | You work alone | Add a review queue |
+| A4 | A town search covers 30 km | Few listings at the start | Change one number |
+| A5 | One reminder after 12 hours | Half of the time allowed | Change one number |
+| A6 | One nightly price per listing, with no cleaning, dog or seasonal prices | Simplest full price for guests | Add price rules to listings, search and totals |
+| A7 | After any partial refund, the 8% applies only to what the guest still pays | You earn only on what the host earns | Change the split |
+| A8 | From the arrival day on, no refund for cancelling, no-shows or leaving early unless the owner grants one | You did not say whether the 50% continues after arrival | Extend the 50% rule |
+| A9 | If the host or owner cancels, the guest gets everything back | The guest did nothing wrong | Add another rule |
+| A10 | Payout at the start of the second day after arrival | Leaves time to report a false or unsuitable listing | Change the timing |
+| A11 | 48 hours to claim, 7 days to answer | Damage is still easy to trace | Change two numbers |
+| A12 | A refused claim ends on the site; the owner does not rule on it | The guest must agree to pay | Add a decision step for the owner |
+| A13 | Stripe Connect or a similar service; its costs come out of your 8%, including on refunds and claims | Guest and host see simple amounts | Raise the fee or pass the costs on |
+| A14 | The builder picks common web technology with data stored in the EU | You named none | Rebuild on your choice |
+| A15 | Up to 1,000 listings | Enough for a start | Plan for more capacity |
+| A16 | Guests can book up to 12 months ahead | Covers next summer's holidays | Change one number, within the limit found in Q1 |
 
 ## Open questions
 | # | Question | Who can answer | What it blocks | Until then |
 |---|---|---|---|---|
-| Q1 | May the business take guests' money and hold it until after checkout, for how long (bookings may be paid months ahead), and what must the terms say about its role, cancellations and damage claims? | Lawyer, with the payment provider | Launch and real payments | Test mode |
-| Q2 | What tourist tax, VAT and income reporting apply to the site and hosts, and who collects them? | Accountant or tax adviser | Launch and real payments | The price breakdown has a separate tourist tax line, set to zero |
-| Q3 | What privacy notices are needed, and how long must bookings, messages and evidence be kept? | Privacy lawyer | Launch and real payments | Closing an account disables it and hides its listings; records are kept |
-| Q4 | What must hosts prove or display to let a place, such as a registration number? | Lawyer | Launch and real payments | An optional registration number field |
-| Q5 | Do French rules on certain dog breeds, or insurance for dog damage, require anything of the site? | Lawyer and insurer | Launch and real payments | Ask only number and size of dogs |
+| Q1 | May the site hold guests' money until after arrival, and for how long before the stay? What licence or contract is needed? | Payment provider and lawyer | The payment design in build step 4, and real payments (R5 to R9) | Steps 1 to 3 only |
+| Q2 | Which taxes and reports apply: tourist tax, VAT on the 8%, reporting hosts' income? | Accountant | Real payments (R6) | Test payments only; no tax lines shown. Taxes may change the totals in R6 |
+| Q3 | How long is each kind of data kept, and how are deletion requests handled? | Privacy adviser | Launch | Test data only |
+| Q4 | What must a listing prove or show, such as a registration number, and may hosts refuse assistance dogs or certain breeds? | Lawyer | Launch (R2, R5) | Test listings only |
+| Q5 | Are the terms, the cancellation rule and the claims process valid for French consumers? | Lawyer | Launch (R7, R9) | Placeholder terms, marked as such |
+| Q6 | What are the name, web address and brand? | You | Launch | Working name, plain design |
 
 ## Build order
-1. Accounts, both languages and owner access (R11, R10). Check: sign up in each language, and confirm a normal account cannot open admin pages.
-2. Listings, dog rules, calendar and approval, with payment checks simulated (R1, R2). Check: a listing is public only after approval.
-3. Search (R3). Check: two giant dogs return only listings that accept them, with correct totals.
-4. Requests, holds and messages (R4, R9). Check: accepting one of two overlapping requests declines the other.
-5. Host payment setup, payment and the 8% in test mode (R2, R4, R5). Check: the €560 example gives the stated amounts.
-6. Payouts, problem reports, cancellations and refunds (R6, R7, R10). Check: cancel 14 and 13 days before arrival and compare refunds; report a problem mid-stay and confirm the payout waits.
-7. Damage claims (R8). Check: one agreed and one disputed claim.
-8. Failures in the table above (R10). Check: trigger each in test mode.
-9. After Q1 to Q5 are answered: apply the answers and turn on real payments. Check: one small real booking, paid out and matched to the 8%.
+1. Accounts, both languages and the page frame (R1). Check: sign up in each language and receive an email in it.
+2. Listings and the calendar, with the provider's host check in test mode (R2, R4). Check: a listing appears only after the test check passes.
+3. Search (R3). Check: a search with two 40 kg dogs shows only places that accept them.
+4. Requests, acceptance and test payments (R4, R5, R6), once the provider has answered Q1 on how long money can be held. Check: a 500 euro booking splits into 460 and 40; accepting two overlapping requests gives one booking.
+5. Cancellations and refunds (R7). Check: cancel at 14 days, at 13 days and as the host.
+6. Payouts and problem reports (R8). Check: a reported problem stops the test payout.
+7. Admin area (R10). Check: the owner refunds a paused booking; another account cannot open the area.
+8. Damage claims (R9). Check: agree to one, refuse one and leave one unanswered.
+9. Launch, once Q1 to Q6 are answered. Check: two small real bookings, one paid out and one refunded.
